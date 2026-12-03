@@ -1,6 +1,6 @@
 # Thirty United
 
-The invite-only RSVP for Makes's 30th: Monday 21 December 2026, venue TBA. Guests land on a plain invitation and either play the match (a vanilla three.js stadium world) or just reply (the form), then confirm with a code sent by email. It replaced the React front end, which is still available for [rollback](#rollback).
+The invite-only RSVP for Makes's 30th: Monday 21 December 2026, venue to be announced. Guests open a gift box, the invitation grows out of it as a matchday programme (light or dark, from the device setting), and they reply on the ticket at the end, then confirm with a code sent by email. Vanilla JS, no framework. The earlier three.js stadium game and the React front end are in git history for [rollback](#rollback).
 
 Backend: [Convex](convex/), called from the browser with `ConvexHttpClient` (`src/matchday/submit.js`). Hosting: Netlify.
 
@@ -22,21 +22,21 @@ Run `npx convex dev` under Node 24. Node 26 can't run Convex's local backend.
 | `pnpm typecheck` | TypeScript |
 | `pnpm lint` | oxlint |
 | `pnpm build && pnpm budget` | Production build, then the entry budget: at most 160 kB gzipped (160,000 bytes) |
-| `pnpm capture` / `pnpm smoke` | Screenshot sheet and smoke run of the 3D world |
 | `pnpm test:e2e` | Playwright end-to-end tests against local Convex. Setup is in [e2e/README.md](e2e/README.md) |
 
 ## Where things live
 
 | Path | What is there |
 | --- | --- |
-| `src/matchday/` | The 3D world: scene, game, stations, cards, fallback page, submit path |
+| `src/matchday/` | The invitation: `invite.js` (gift box, programme sections, countdown), `reply.js` (the reply ticket), `programme.css` (light and dark), plus the shared form, code card and submit path |
 | `src/matchday/config.js` | `EVENT` (details and privacy notice values) and `NOTICE_VERSION` |
-| `public/world/` | Unhashed statics for the world (HDR, textures, model, and the Inter Tight, Bodoni Moda and Jost fonts). Asset credits are in `public/world/CREDITS.md` |
+| `src/assets/` | The cut-out pictures, light and dark versions (hashed by Vite) |
+| `public/world/fonts/` | Self-hosted Inter Tight and Cormorant Garamond (the CSP allows fonts from this site only). Credits are in `public/world/CREDITS.md` |
 | `src/poster/` | Poster compositor and the Open Graph image (`pnpm og`) |
 | `src/lib/` | Shared helpers: API, calendar, keepsake, seat, motion preferences, haptics |
 | `convex/` | Backend functions, schema and tests, including the host-only `admin.ts` |
-| `scripts/` | Entry budget check, world capture and smoke, Open Graph render, CSV export |
-| `index.html` | Root page that loads the world |
+| `scripts/` | Entry budget check, Open Graph render, CSV export |
+| `index.html` | Root page that loads the invitation |
 
 Design decisions are in [DESIGN.md](DESIGN.md). The build brief, with the go-live checklist, is [docs/matchday-brief.md](docs/matchday-brief.md).
 
@@ -87,7 +87,7 @@ npx convex run admin:purgeGuests '{"confirm":"PURGE-GUESTS","dryRun":false}'   #
 
 ## Rollback
 
-- The git tag `react-final` marks the last React front end.
+- The git tag `react-final` marks the last React front end. The three.js game is on the `feat/red-room` branch (commit `8f7994d`).
 - In Netlify, use "Publish deploy" on the last React build.
 
 Backend changes are additive, so the React build still works against the current backend.

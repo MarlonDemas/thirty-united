@@ -1,5 +1,8 @@
 # DESIGN.md: Thirty United
 
+> **Shipped design (2026-12-03): the programme invitation.** The live page is a gift box that opens into a matchday programme, in place of the plain invitation and the three.js game described below. Light (ivory paper, ink, deep red #A6192E, antique gold #A88B4C) or dark (near-black #161412, ivory, a gold frame), from the device's colour scheme. Cormorant Garamond for names, numbers and italics; Inter Tight for small caps and body. Scroll-driven reveals (CSS `animation-timeline`), off under reduced motion. The reply form, code card, decline card and confirmation are unchanged in behaviour and copy, restyled into a ticket. Tokens and rules live in `src/matchday/programme.css`; the sections below are the earlier contract, kept for history.
+
+
 Generated from the `.specno-design/` contract (Direction D, "Matchday: The Signing", chosen by the owner on 2026-10-15). This file is an export. Change the contract, not this file. The invitation and reply pages follow 2a, The Red Room (owner, 2026-11-18), a surface layer on Direction D: sections 3, 4, 5, 7, 9, 10 and 12.
 
 **Build status.** This file describes the contract, not the shipped build. `src/` still ships Direction A (the paper ticket, the paper views and the sealed-screen stadium stage) until nova migrates it. Components marked **planned** in section 10 do not exist yet.
