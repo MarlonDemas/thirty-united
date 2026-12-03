@@ -1,22 +1,14 @@
-/* 1200 x 630 link preview in the Red Room. Sits on top of world.css's L2 rules; only the sizes change. */
-html, body { margin: 0; overflow: hidden; background: #0B0A0A; }
-#ui .l2.og { width: 1200px; height: 630px; min-height: 0; margin: 0; padding: 0; background-image: radial-gradient(ellipse 120% 330px at 50% -30px, rgba(200,16,46,.24), transparent 62%), repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 50px, transparent 50px 100px); }
-#ui .l2.og::before { inset: 18px; }
-#ui .l2.og::after { inset: 28px; }
-#ui .l2.og .crn { width: 56px; height: 56px; }
-#ui .l2.og .crn.tl { top: 28px; left: 28px; }
-#ui .l2.og .crn.tr { top: 28px; right: 28px; }
-#ui .l2.og .crn.bl { bottom: 28px; left: 28px; }
-#ui .l2.og .crn.br { bottom: 28px; right: 28px; }
-#ui .l2.og .ogc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#ui .l2.og .mo { margin: 0 0 14px; }
-#ui .l2.og .div { width: 210px; height: 63px; }
-#ui .l2.og .nameh .nm { font-size: 126px; line-height: 1.05; letter-spacing: .045em; }
-#ui .l2.og .nameh .it { font-size: 42px; line-height: 46px; margin-top: 4px; }
-#ui .l2.og .lock { width: 680px; margin: 22px 0 22px; padding: 14px 0; }
-#ui .l2.og .lock .dow, #ui .l2.og .lock .mon { font-size: 24px; line-height: 32px; padding-left: 28px; padding-right: 28px; }
-#ui .l2.og .lock .dow { padding-left: 0; }
-#ui .l2.og .lock .mon { padding-right: 0; }
-#ui .l2.og .lock .day { font-size: 84px; padding: 0 34px; }
-#ui .l2.og .venue { margin: 0; font-size: 24px; line-height: 30px; }
-#ui .l2.og .d { width: 9px; height: 9px; }
+/* 1200 x 630 link preview: the programme cover's night edition. Sits on top of programme.css; only the layout and sizes change. */
+html, body { margin: 0; overflow: hidden; background: #161412; color: #F3EEE4; }
+#og { position: relative; width: 1200px; height: 630px; box-sizing: border-box; display: flex; align-items: stretch; }
+#og::before { content: ""; position: absolute; inset: 24px; border: 3px double #A88B4C; pointer-events: none; }
+.og-text { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 96px; }
+.og-text p { margin: 0; }
+.og-text .label { color: #C9B07A; font-size: 18px; }
+.og-text .nm { margin-top: 18px; font: 500 150px/.9 var(--pg-serif); }
+.og-text .it { font: italic 400 46px/1.1 var(--pg-serif); color: #CFC6B8; }
+.og-text .fx { margin-top: 34px; display: flex; align-items: center; gap: 18px; font: 500 30px/1 var(--pg-serif); }
+.og-text .fx i { width: 7px; height: 7px; background: #A88B4C; transform: rotate(45deg); }
+.og-art { position: relative; flex: 0 0 560px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; margin: 27px 27px 27px 0; }
+.og-art .n30 { position: absolute; top: 0; left: 0; right: 0; text-align: center; font: 500 440px/1 var(--pg-serif); letter-spacing: -.04em; color: #B81F35; }
+.og-art img { position: relative; width: 560px; height: auto; display: block; }

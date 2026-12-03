@@ -1,19 +1,27 @@
 <!doctype html>
 <!-- Link-preview page (build-time only; never ships). scripts/render-og.mjs opens it in headless Chromium and screenshots it at 1200 x 630.
-     The sheet is built from the same ornament.js and EVENT as the invitation, so the date, the name and the venue cannot drift from config.js. -->
-<html lang="en-ZA" data-view="light">
+     The night edition of the programme cover, built from EVENT and the same hero image as the invitation, so the facts cannot drift from config.js. -->
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8">
 <title>og</title>
-<link rel="stylesheet" href="/src/matchday/world.css">
+<link rel="stylesheet" href="/src/matchday/programme.css">
 <link rel="stylesheet" href="/scripts/og.css">
 </head>
 <body>
-<div id="ui"></div>
+<div id="og"></div>
 <script type="module">
+import { EVENT } from '/src/matchday/config.js'
 import { h } from '/src/matchday/ui.js'
-import { corners, roundel, nameHeading, dateLockup, venueLine } from '/src/matchday/ornament.js'
-document.getElementById('ui').append(h('div', { class: 'l2 sheet og' }, ...corners(), h('div', { class: 'ogc' }, roundel(), nameHeading(), dateLockup(), venueLine())))
+import hero from '/src/assets/hero-dark.webp'
+document.getElementById('og').append(
+  h('div', { class: 'og-text' },
+    h('p', { class: 'label', text: "You've been called up" }),
+    h('p', { class: 'nm', text: 'Makes' }),
+    h('p', { class: 'it', text: 'turns thirty' }),
+    h('p', { class: 'fx' }, h('span', { text: EVENT.date }), h('i'), h('span', { class: 'it', text: EVENT.venue }))),
+  h('div', { class: 'og-art' }, h('span', { class: 'n30', text: '30' }), h('img', { src: hero, alt: '' })))
+await new Promise((r) => { const i = document.querySelector('img'); i.complete ? r() : i.onload = r })
 window.__og = true
 </script>
 </body>

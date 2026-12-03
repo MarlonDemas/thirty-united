@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { fetchCode, resetLimits } from "./mail-code";
-import { MOBILE, openWorld, chooseJustReply, fillFastLane, submitFastLane, enterCode, waitForCodeSent, uniqueEmail } from "./helpers";
+import { MOBILE, openReply, fillFastLane, submitFastLane, enterCode, waitForCodeSent, uniqueEmail } from "./helpers";
 
 test.use(MOBILE);
 test.describe.configure({ timeout: 60_000 });
@@ -15,8 +15,7 @@ test.afterEach(async () => {
 });
 
 async function reachCodeCard(page: import("@playwright/test").Page) {
-  await openWorld(page);
-  await chooseJustReply(page);
+  await openReply(page);
   await fillFastLane(page, { attending: "yes", first: "Alan", surname: "Turing", email, team: "Neutral" });
   await submitFastLane(page);
   await waitForCodeSent(page);
@@ -42,8 +41,7 @@ test("asking again straight away shows the resend countdown, and so does a fresh
   await expect(resend).toBeDisabled();
 
   // server side: a new page session for the same email hits the 1-per-60 s cooldown
-  await openWorld(page);
-  await chooseJustReply(page);
+  await openReply(page);
   await fillFastLane(page, { attending: "yes", first: "Alan", surname: "Turing", email, team: "Neutral" });
   await submitFastLane(page);
   await expect(page.getByText(/A code went out a moment ago/)).toBeVisible();

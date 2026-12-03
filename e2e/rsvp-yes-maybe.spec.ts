@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { fetchCode, resetLimits } from "./mail-code";
-import { MOBILE, openWorld, chooseJustReply, fillFastLane, submitFastLane, enterCode, waitForCodeSent, uniqueEmail } from "./helpers";
+import { MOBILE, openReply, fillFastLane, submitFastLane, enterCode, waitForCodeSent, uniqueEmail } from "./helpers";
 
 test.use(MOBILE);
 test.describe.configure({ mode: "serial", timeout: 60_000 });
@@ -14,8 +14,7 @@ test.afterAll(async () => {
 });
 
 test("new YES via the fast lane is signed with a seat, a poster and a calendar file", async ({ page }) => {
-  await openWorld(page);
-  await chooseJustReply(page);
+  await openReply(page);
   await fillFastLane(page, { attending: "yes", first: "Ada", surname: "Lovelace", email, team: "Neutral" });
   await submitFastLane(page);
   await waitForCodeSent(page);
@@ -52,8 +51,7 @@ test("same email answering MAYBE is welcomed back and keeps the same seat", asyn
   test.skip(!seat, "needs the seat from the previous spec");
   await resetLimits(email); // the first spec's code put the email on the 60 s resend cooldown
   const used = await fetchCode(email);
-  await openWorld(page);
-  await chooseJustReply(page);
+  await openReply(page);
   await fillFastLane(page, { attending: "maybe", first: "Ada", surname: "Lovelace", email, team: "Neutral" });
   await submitFastLane(page);
   await waitForCodeSent(page);

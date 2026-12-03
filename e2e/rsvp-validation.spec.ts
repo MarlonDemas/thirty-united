@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { MOBILE, openWorld, chooseJustReply, fillFastLane, submitFastLane, uniqueEmail } from "./helpers";
+import { MOBILE, openReply, fillFastLane, submitFastLane, uniqueEmail } from "./helpers";
 
 test.use(MOBILE);
 test.describe.configure({ timeout: 60_000 });
@@ -13,8 +13,7 @@ for (const c of [
     page.on("request", (r) => {
       if (/\/api\/(action|mutation|query)/.test(r.url())) calls.push(r.url());
     });
-    await openWorld(page);
-    await chooseJustReply(page);
+    await openReply(page);
     await fillFastLane(page, { attending: "yes", first: "Ada", email: uniqueEmail("val"), ...c.answers });
     await submitFastLane(page);
 

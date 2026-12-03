@@ -3,10 +3,7 @@ import { expect, type Page } from "@playwright/test";
 /** Invite key the local Convex deployment is configured with (`npx convex env set INVITE_KEY ...`). Never a production key. */
 export const INVITE_KEY = process.env.E2E_INVITE_KEY ?? "e2e-local-invite-key";
 
-/** Same GPU flags as scripts/capture.mjs: on macOS they put WebGL on Metal (software GL renders the world at ~1 fps and starves clicks); elsewhere Chromium falls back to SwiftShader. */
-export const GL_ARGS = ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
-
-export const MOBILE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, launchOptions: { args: GL_ARGS } } as const;
+export const MOBILE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } as const;
 
 export const MISSING_KEY_TEXT = "This link is missing its invite key. Ask Makes to send you the full link.";
 
@@ -25,19 +22,20 @@ export function uniqueSurname(): string {
   return `Zz${letters}`;
 }
 
-export const worldUrl = (key: string | null = INVITE_KEY) => (key === null ? "/" : `/?k=${encodeURIComponent(key)}`);
+export const inviteUrl = (key: string | null = INVITE_KEY) => (key === null ? "/" : `/?k=${encodeURIComponent(key)}`);
 
-/** Opens the plain invitation (the start page every guest lands on) and waits for its `__start` flag. `__ready` stays false until the game or the fallback page is up. */
+/** Opens the invitation (the gift box every guest lands on) and waits for its `__start` flag. */
 export async function openInvite(page: Page, key: string | null = INVITE_KEY) {
-  await page.goto(worldUrl(key));
+  await page.goto(inviteUrl(key));
   await page.waitForFunction(() => (window as unknown as { __start?: boolean }).__start === true);
 }
 
-/** Opens the world: the invitation, then "Play the match", then waits for the world contract's `__ready` flag (the game, or the fallback page when the load fails). */
-export async function openWorld(page: Page, key: string | null = INVITE_KEY) {
+/** Opens the invitation, pulls the ribbon, waits for the gift box to go and brings the reply ticket into view. */
+export async function openReply(page: Page, key: string | null = INVITE_KEY) {
   await openInvite(page, key);
-  await page.getByRole("button", { name: "Play the match" }).click();
-  await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true);
+  await page.getByRole("button", { name: "Pull the ribbon to open your invitation" }).click();
+  await expect(page.locator("#gate")).toHaveCount(0, { timeout: 10_000 });
+  await page.locator("#card").scrollIntoViewIfNeeded();
 }
 
 export type Answers = {
@@ -55,7 +53,7 @@ export type Answers = {
   sport?: "football" | "other";
 };
 
-/** Fills the fast-lane form (the same markup in the game's "JUST REPLY" card and in the no-WebGL page). Does not submit. */
+/** Fills the reply form in the ticket. Does not submit. */
 export async function fillFastLane(page: Page, a: Answers) {
   const form = page.locator("#fast-form");
   await expect(form).toBeVisible();
@@ -84,11 +82,6 @@ export async function fillFastLane(page: Page, a: Answers) {
 
 export async function submitFastLane(page: Page) {
   await page.locator("#fast-form").getByRole("button", { name: "Continue" }).click();
-}
-
-/** On the game's intro card: take the centred "JUST REPLY" fast lane. */
-export async function chooseJustReply(page: Page) {
-  await page.getByRole("button", { name: /JUST REPLY/ }).click();
 }
 
 /** The code card ("VAR check"): enters `code` and presses Confirm. */

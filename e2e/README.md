@@ -1,6 +1,6 @@
 # E2E tests (Playwright)
 
-End-to-end tests for the RSVP world. They drive the real page against the **local** Convex deployment with mock mail.
+End-to-end tests for the RSVP invitation. They drive the real page against the **local** Convex deployment with mock mail.
 
 ## Run
 
@@ -19,25 +19,19 @@ The codes come from `[mail:mock] code for <email>: <code>` lines in `npx convex 
 
 | File | Covers |
 | --- | --- |
-| `world-yes-maybe.spec.ts` | new YES via JUST REPLY (SIGNED, seat, poster dialog image, .ics `DTSTART;VALUE=DATE:20261221` + `SUMMARY:Makes turns 30`); same email as MAYBE (Welcome back, same seat) |
-| `world-decline.spec.ts` | "Can't make it" asks "Have you replied before?". **No, first time** (fast lane): name-only notice wording, no email field, "Noted, <first>" / "You'll be missed..." with no seat, poster or calendar, and the row exists (`admin:getDecline`). **Yes, use my email**: email + code, "Noted, <first>". **AWAY END kiosk, name-only**: flow stage `awayEnd`, lights 0.45, `dejected` pose, then the confirmation. A reason with a link: inline message, zero `declines:submitDecline` calls. Failure copy (`rate_limited`, `service_unavailable`, "Try again"), with the action response mocked because the real limits can't be triggered safely. WebGL blocked: the fallback page completes a name-only decline |
-| `world-invite.spec.ts` | the plain invitation (390x844): facts from `config.js` and two equal real buttons; no `game.js`/three request before Play, then Play reaches the game; Just reply opens the fast-lane form without loading the game (one h1, no canvas); with no `?k=`, Just reply shows the closed message; focus lands on the card heading after Just reply and after a failed game load; Play then Just reply while the game downloads leaves only the form; both capsule halves share the same focus ring, size and a real 1px divider; reduced motion is honoured; the capsule stacks when 200% text wraps a label to three lines, and not at 360 with normal text |
-| `world-invite-key.spec.ts` | missing `?k=` (closed intro); wrong `?k=` (closed after the code request) |
-| `world-code-card.spec.ts` | wrong code then right code; resend cooldown (client countdown and server "A code went out a moment ago") |
-| `world-validation.spec.ts` | YES without team / surname: inline message, zero Convex calls |
-| `world-fallback.spec.ts` | WebGL blocked: fallback page completes a YES |
-| `world-asset-failure.spec.ts` | one texture request aborted: the fast-lane page appears (no hang on the loading screen) |
-| `world-walk.spec.ts` | HOME END walk: kiosk, stations 2-4 via their skip buttons, full time, code card, sign |
+| `rsvp-invite.spec.ts` | the gift box comes first and hides the programme; pulling the ribbon (tap or drag) opens onto the cover, focus on the h1; facts from `config.js`; a short drag springs back; reduced motion opens at once; no three.js, game or canvas request; a dark device setting gets the night-edition pictures |
+| `rsvp-yes-maybe.spec.ts` | new YES (SIGNED, seat, poster dialog image, .ics `DTSTART;VALUE=DATE:20261221` + `SUMMARY:Makes turns 30`); same email as MAYBE (Welcome back, same seat) |
+| `rsvp-decline.spec.ts` | "Can't make it" asks "Have you replied before?". **No, first time**: name-only notice wording, no email field, "Noted, <first>" / "You'll be missed..." with no seat, poster or calendar, and the row exists (`admin:getDecline`). **Yes, use my email**: email + code, "Noted, <first>". A reason with a link: inline message, zero `declines:submitDecline` calls. Failure copy (`rate_limited`, `service_unavailable`, "Try again") and the kill switch, with the action response mocked because the real limits can't be triggered safely |
+| `rsvp-invite-key.spec.ts` | missing `?k=` (closed ticket); wrong `?k=` (closed after the code request) |
+| `rsvp-code-card.spec.ts` | wrong code then right code; resend cooldown (client countdown and server "A code went out a moment ago") |
+| `rsvp-validation.spec.ts` | YES without team / surname: inline message, zero Convex calls |
 
 ## Notes
 
-- Every guest lands on the plain invitation first. `openInvite()` stops there (`window.__start`); `openWorld()` also presses "Play the match" and waits for `__ready` (game, or the fallback page). `chooseJustReply` is the game's own intro button; to take the invitation's "Just reply" click it on the start page.
+- Every guest lands on the gift box first. `openInvite()` stops there (`window.__start`); `openReply()` also pulls the ribbon, waits for the box to go and scrolls the reply ticket (`#card`) into view.
 
 - Decline tests use a letters-only unique surname each (`uniqueSurname` in `helpers.ts`) and, in `afterEach`, call `admin:deleteDecline` (row plus that name's limiter bucket) and `admin:resetDeclineLimits` (global bucket), via the helpers in `mail-code.ts`. The backend allows 2 declines per name per 24h (further ones silently write nothing), 50 per day and 200 rows, so skipping the cleanup makes later runs fail.
 - The fast lane has two radiogroups with a "Yes" option ("Can you make it?" is "Yes"; "Have you replied before?" is "Yes, use my email"): scope clicks by the radiogroup's accessible name (`fillFastLane` does).
 - Fields hidden by the form stay in the DOM: assert `toBeHidden()`, not `toHaveCount(0)`.
 - Mobile viewport 390x844 with touch. Every test uses its own `e2e+<timestamp>-<pid>-<n>-<tag>@example.com`; tests that request codes reset that email's limits in `afterEach`/`afterAll`.
-- `helpers.ts` passes the GPU flags `scripts/capture.mjs` uses (`--use-angle=metal ...`). Without them headless Chromium renders the world with software GL at about 1 fps and clicks time out. Off macOS, Chromium falls back to SwiftShader and the specs will be slower.
-- The walk spec uses the dev-only `window.__dbg.flow` hooks (`skip`, `teleport`, `state`) to advance the world's sim clock deterministically, never real-time sleeps or pixel steering. It does not play the challenges themselves (ticket, dribble, corner, penalty); each is finished through its visible Skip button. The forms, arrival, gate, walk-out, full time and code card run for real.
 - Code expiry (10 minute TTL) is not tested here: it is covered by the Convex unit tests (`convex/rsvp.test.ts`, `convex/rsvpFlow.test.ts`) and would need a 10 minute wait.
-- `--workers=3` (in the `test:e2e` script) keeps the GPU-bound pages from starving each other.
