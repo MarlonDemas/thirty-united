@@ -6,8 +6,6 @@ import { EVENT } from './config.js';
 import { h } from './ui.js';
 import { createReply } from './reply.js';
 import { buildIcs, CALENDAR_EVENT, ICS_FILE_NAME } from '../lib/calendar.ts';
-import heroLight from '../assets/hero-light.webp';
-import heroDark from '../assets/hero-dark.webp';
 import standLight from '../assets/stand-light.webp';
 import standDark from '../assets/stand-dark.webp';
 import shirtLight from '../assets/shirt-light.webp';
@@ -24,9 +22,9 @@ const svg = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(N
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // One picture, light and dark files, chosen by the device setting. alt '' = decoration.
-const pic = (light, dark, alt, cls, w, hgt, eager = false) => h('picture', { class: cls },
+const pic = (light, dark, alt, cls, w, hgt) => h('picture', { class: cls },
   h('source', { srcset: dark, media: '(prefers-color-scheme: dark)' }),
-  h('img', { src: light, alt, width: String(w), height: String(hgt), loading: eager ? 'eager' : 'lazy', decoding: 'async' }));
+  h('img', { src: light, alt, width: String(w), height: String(hgt), loading: 'lazy', decoding: 'async' }));
 
 const label = (text) => h('span', { class: 'label', text });
 const sectionHead = (no, kicker, title, id) => h('div', { class: 'sec-head' },
@@ -111,7 +109,6 @@ export function createInvite() {
     h('h1', { class: 'intro d2', tabindex: '-1' }, h('span', { class: 'nm', text: 'Makes' }), ' ', h('span', { class: 'it', text: 'turns thirty' })),   // the space keeps the accessible name "Makes turns thirty"
     h('div', { class: 'hero intro d3' },
       h('div', { class: 'para', 'aria-hidden': 'true' }, h('span', { text: '30' })),
-      pic(heroLight, heroDark, "Makes laughing, holding up a trophy, with a winner's medal and a Manchester United shirt", 'hero-img', 640, 549, true),
       h('div', { class: 'fixture' },
         h('div', {}, label(WEEKDAY), h('span', { class: 'v', text: SHORT_DATE })),
         h('div', {}, label('Ground'), h('span', { class: 'v it', text: EVENT.venue })))),

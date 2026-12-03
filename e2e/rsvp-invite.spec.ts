@@ -73,7 +73,8 @@ test("a dark device setting gets the night edition pictures", async ({ browser }
   const ctx = await browser.newContext({ ...MOBILE, colorScheme: "dark" });
   const page = await ctx.newPage();
   await openReply(page);
-  const src = await page.locator(".hero-img img").evaluate((img: HTMLImageElement) => img.currentSrc);
-  expect(src).toMatch(/hero-dark/);
+  const img = page.locator(".lights img");
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/floodlights-dark/);
   await ctx.close();
 });

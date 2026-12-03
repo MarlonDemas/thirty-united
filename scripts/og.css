@@ -9,6 +9,5 @@ html, body { margin: 0; overflow: hidden; background: #161412; color: #F3EEE4; }
 .og-text .it { font: italic 400 46px/1.1 var(--pg-serif); color: #CFC6B8; }
 .og-text .fx { margin-top: 34px; display: flex; align-items: center; gap: 18px; font: 500 30px/1 var(--pg-serif); }
 .og-text .fx i { width: 7px; height: 7px; background: #A88B4C; transform: rotate(45deg); }
-.og-art { position: relative; flex: 0 0 560px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; margin: 27px 27px 27px 0; }
-.og-art .n30 { position: absolute; top: 0; left: 0; right: 0; text-align: center; font: 500 440px/1 var(--pg-serif); letter-spacing: -.04em; color: #B81F35; }
-.og-art img { position: relative; width: 560px; height: auto; display: block; }
+.og-art { flex: 0 0 520px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 27px 27px 27px 0; }
+.og-art .n30 { font: 500 440px/1 var(--pg-serif); letter-spacing: -.04em; color: #B81F35; }
