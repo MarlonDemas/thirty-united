@@ -1,4 +1,4 @@
-// matchday-rsvp: DOM builders shared by the game (flow.js) and the no-WebGL page (fallback.js). NO three.js import here, so the fallback path never depends on it.
+// matchday-rsvp: DOM builders for the reply ticket (reply.js): the fast-lane form, field controls, status lines, the privacy notice and the confirmation.
 // User text is only ever written with textContent / text nodes (see h()). Validation is f.validate() from fields.js, the same for every path.
 import { EVENT } from './config.js';
 import { FIELD, FAST_KEYS, keysFor, valueOf, noticeSide } from './fields.js';
@@ -118,7 +118,7 @@ export function privacyNotice({ capped = true, side = 'home' } = {}) {
 // its firstName is the guest's own typed text (submit.js echoes the payload). Every value here is written with textContent only.
 // "updated" is a returning guest: the same seat, kept. No exclamation marks; a No gets no warm closing line and no poster.
 export const seatNo = formatSeat;   // lib/seat.ts: three digits, 007
-// Reply page only (`redRoom`, passed by fallback.js alone): the guest-facing strings of the red shirt stub and its stamp. Yes = Signed + the short date; Maybe = Pencilled in.
+// Reply ticket only (`redRoom`, passed by reply.js): the guest-facing strings of the red shirt stub and its stamp. Yes = Signed + the short date; Maybe = Pencilled in.
 export const STUB = { line: 'Thirty · New signing', signed: 'Signed', pencilled: 'Pencilled in' };
 export function confirmCard(r, { id = 'd-h', level = 'h2', redRoom = false } = {}) {
   if (redRoom) return withStub(confirmCard(r, { id, level }), r);
@@ -206,20 +206,3 @@ function replyLayout(f, notice) {
   f.onChange((v) => { notice.setSide(noticeSide(v)); sync(v); });   // the handler the form was built with, plus the layout
   sync(f.read());
 }
-
-// Mute button icon (speaker, with waves or a cross). Decorative: aria-hidden; the button carries the label.
-export const svgIcon = (muted) => {
-  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  const path = (d) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', d.endsWith('z') ? 'currentColor' : 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); s.append(p); };
-  path('M3 9v6h4l5 4V5L7 9H3z');
-  if (muted) { path('M16 9l5 6'); path('M21 9l-5 6'); [...s.querySelectorAll('path')].slice(-2).forEach((q) => { q.style.stroke = 'var(--text-muted)'; }); } else { path('M16 8.5a5 5 0 0 1 0 7'); path('M18.5 6a8.5 8.5 0 0 1 0 12'); }
-  return s;
-};
-// the joystick-side icon: a phone-wide frame with a ring + knob on the side the stick is on
-export const stickIcon = (right) => {
-  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); s.append(e); };
-  el('rect', { x: 2, y: 6, width: 20, height: 12, rx: 3, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 });
-  el('circle', { cx: right ? 16.5 : 7.5, cy: 12, r: 2.5, fill: 'currentColor' });
-  return s;
-};

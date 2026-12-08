@@ -1,5 +1,8 @@
 # matchday-rsvp (approved brief)
 
+> **Shipped design (2026-12-03): the programme invitation.** The live page is a gift box that opens into a matchday programme, in place of the plain invitation and the three.js game described below. Light (ivory paper, ink, deep red #A6192E, antique gold #A88B4C) or dark (near-black #161412, ivory, a gold frame), from the device's colour scheme. Cormorant Garamond for names, numbers and italics; Inter Tight for small caps and body. Scroll-driven reveals (CSS `animation-timeline`), off under reduced motion. The reply form, code card, decline card and confirmation are unchanged in behaviour and copy, restyled into a ticket. Tokens and rules live in `src/matchday/programme.css`; the sections below are the earlier contract, kept for history.
+
+
 Build an RSVP experience that plays like a match day, called "Matchday RSVP", as a Vite + Three.js r186 scene in worlds/matchday-rsvp/.
 
 EVENT (✎ all editable, in worlds/matchday-rsvp/config.js, the one file an organiser edits; flow.js re-exports `EVENT` and `FIELDS` but is not where you edit them): title "Save the Date: Matchday", date "Saturday 12 December 2026", kick-off "18:00", venue "Kick-Off Arena", host "The Organising Committee", short date "12.12" (the LED board's "RSVP • 12.12"). Home kit #9F0B19 red with white ✎; away kit #18131F charcoal with #B7D3FA moonlight-blue trim ✎ (`EVENT.kits`). FIELDS (✎ one `FIELDS` array, one goal each): Full name, Email, Mobile number, Guests joining you (0-3). Also in config.js: `EVENT.privacy` (the POPIA notice values), `NOTICE_VERSION` and `THEME` (colours, type, motion, scene tuning).

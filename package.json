@@ -14,8 +14,6 @@
     "test:e2e": "playwright test --workers=3",
     "budget": "node scripts/check-entry-budget.mjs",
     "og": "node scripts/render-og.mjs public/og.jpg",
-    "capture": "node scripts/capture.mjs",
-    "smoke": "node scripts/smoke.mjs",
     "rsvps:reset-limits": "convex run admin:resetCodeLimits",
     "rsvps:summary": "convex run admin:summary",
     "rsvps:get": "convex run admin:getGuest",
@@ -31,10 +29,7 @@
     "@convex-dev/rate-limiter": "^0.4.2",
     "@fontsource/barlow-condensed": "^5.3.0",
     "convex": "^1.46.0",
-    "n8ao": "^2.0.1",
     "nodemailer": "^10.3.1",
-    "postprocessing": "^6.39.6",
-    "three": "0.186.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

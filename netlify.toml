@@ -23,7 +23,7 @@
   to = "/index.html"
   status = 404
 
-# Same for /world/* (HDR, textures, model, font): a missing file must not come back as index.html.
+# Same for /world/* (fonts): a missing file must not come back as index.html.
 [[redirects]]
   from = "/world/*"
   to = "/index.html"
@@ -48,7 +48,7 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# /world/* are unhashed statics (HDR, textures, model, font), so a day of caching, not immutable.
+# /world/* are unhashed statics (fonts), so a day of caching, not immutable.
 [[headers]]
   for = "/world/*"
   [headers.values]
