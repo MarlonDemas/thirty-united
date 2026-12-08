@@ -121,6 +121,8 @@ button{font:inherit;cursor:pointer}
 .foot{padding:24px 24px 72px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .foot .person img{width:140px}
 .foot p{margin:0;font:italic 400 36px/1.1 var(--pg-serif)}
+/* A guest who declined isn't coming, so the closing line goes (display:none also drops it from the a11y tree). */
+.pg:has(#card[data-mode=confirm]) .foot p{display:none}
 .foot .label{font-size:10px;color:var(--muted2)}
 
 /* ---- the reply: the form, the code card, the decline card and the confirmation (ui.js, codecard.js), restyled for the ticket ---- */

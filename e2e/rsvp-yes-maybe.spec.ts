@@ -24,6 +24,7 @@ test("new YES via the fast lane is signed with a seat, a poster and a calendar f
   await expect(page.locator("#card p.kicker")).toHaveText(/^signed$/i);
   const seatLine = page.locator("p.seat");
   await expect(seatLine).toHaveText(/^Seat \d{3} · Shirt \d+$/);
+  await expect(page.getByText("See you on matchday")).toBeVisible(); // YES keeps the closing line
   seat = (await seatLine.textContent())!.match(/Seat (\d{3})/)![1];
 
   // poster: native <dialog> with a rendered image

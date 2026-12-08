@@ -39,6 +39,7 @@ async function expectDeclineConfirmation(page: Page, first: string) {
   await expect(card.locator("p.kicker")).toHaveText(/^reply saved$/i);
   await expect(card.getByText("You'll be missed. If plans change, open your invite link again.")).toBeVisible();
   await expectNoKeepsake(page);
+  await expect(page.getByText("See you on matchday")).toBeHidden(); // a decline doesn't get the closing line
 }
 async function expectNoKeepsake(page: Page) {
   const card = page.locator("#card");
@@ -80,6 +81,7 @@ test("fast lane, replied before = Yes: email + code then Noted, with no seat, po
   await expect(card.locator("p.kicker")).toHaveText(/^reply saved$/i);
   await expect(card.getByText("You are down as not coming. Use the same email to change your answer.")).toBeVisible();
   await expectNoKeepsake(page);
+  await expect(page.getByText("See you on matchday")).toBeHidden();
   expect(await getDecline(g)).toBeNull(); // the email path writes to guests, never to declines
 });
 
