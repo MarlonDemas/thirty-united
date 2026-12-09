@@ -27,7 +27,7 @@ async function seed(rows: Row[]) {
         ...r,
         ...(r.attending === "no"
           ? {}
-          : { sport: "football" as const, inviteChannel: "email" as const }),
+          : { sport: "football" as const }),
       });
     }
   });

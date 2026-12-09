@@ -1,5 +1,5 @@
 // matchday-rsvp: the keepsake poster viewer. LAZY: ui.js imports this only when the guest presses "View your poster", so the poster canvas code, its plates and this file stay out of the entry chunk.
-// The poster is drawn on this device by src/poster/compositor.ts from { name, number, attending } (posterFieldsFor: preferred-or-first name, the seat, never a surname, email, WhatsApp, team, sport or fun fact) and is never uploaded.
+// The poster is drawn on this device by src/poster/compositor.ts from { name, number, attending } (posterFieldsFor: preferred-or-first name, the seat, never a surname, email, team, sport or fun fact) and is never uploaded.
 // Viewer: a native <dialog> (focus trapped, Escape closes, focus returns to the button). The preview <img> is a data: URL (the CSP allows data: images, not blob:); the download link is a blob: URL (a link, not an image).
 //   Save your poster = a download link. Share = navigator.share({ files }) only where navigator.canShare accepts the file. Touch screens get a press-and-hold hint (the image itself is the fallback where downloads are blocked).
 import { renderPoster, POSTER_FILE_NAME } from '@/poster/compositor';

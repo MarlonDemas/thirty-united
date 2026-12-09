@@ -7,8 +7,8 @@ export const CALENDAR_EVENT = {
   title: "Makes turns 30",
   /** First night of the all-day event, ISO date. */
   date: "2026-12-21",
-  location: "Venue TBA",
-  description: "Thirty United, Makes's 30th. I'll send the venue and details closer to the day.",
+  location: "Corner Deck, Brackenfell",
+  description: "Thirty United, Makes's 30th. Dinner at Corner Deck at 17:30, then cake in Northpine.",
   uid: "thirty-united-20261221@thirty-united",
 } as const
 

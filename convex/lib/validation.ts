@@ -1,7 +1,6 @@
 import { v, type Infer } from "convex/values";
 import {
   attendingValidator,
-  inviteChannelValidator,
   sportValidator,
 } from "../schema";
 
@@ -16,11 +15,7 @@ export const rsvpPayloadValidator = v.object({
   sport: v.optional(sportValidator),
   team: v.optional(v.string()),
   otherSport: v.optional(v.string()),
-  funFact: v.optional(v.string()),
-  howKnowMakes: v.optional(v.string()),
   noticeVersion: v.optional(v.string()),
-  inviteChannel: v.optional(inviteChannelValidator),
-  whatsapp: v.optional(v.string()),
 });
 export type RsvpPayload = Infer<typeof rsvpPayloadValidator>;
 
@@ -36,7 +31,6 @@ export const LIMITS = {
   team: 150,
   otherSport: 60,
   longText: 500,
-  whatsapp: 30,
 } as const;
 
 export const NOTICE_VERSION_RE = /^[a-z0-9.-]{1,32}$/;
@@ -51,18 +45,6 @@ const STRIP = /[\u0000-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF\u202A-\u202E
 export function clean(s: string | undefined): string | undefined {
   const t = s?.replace(WS_CONTROLS, " ").replace(STRIP, "").trim();
   return t ? t : undefined;
-}
-
-/**
- * Normalises a WhatsApp number to canonical E.164 ("+" then 7-15 digits), or
- * returns null when invalid. Accepts South African local numbers ("082 123 4567").
- */
-export function normalizeWhatsapp(raw: string): string | null {
-  let n = raw.replace(/[\s().-]/g, "");
-  if (n.startsWith("00")) n = "+" + n.slice(2);
-  else if (/^0\d{9}$/.test(n)) n = "+27" + n.slice(1);
-  else if (!n.startsWith("+")) n = "+" + n;
-  return /^\+[1-9]\d{6,14}$/.test(n) ? n : null;
 }
 
 /**
@@ -131,29 +113,6 @@ export function validateRsvp(input: RsvpPayload): ValidationResult {
     else value.otherSport = otherSport;
   } else if (otherSport) {
     errors.otherSport = "Only allowed when sport is other";
-  }
-
-  const funFact = optionalText("funFact", input.funFact, LIMITS.longText);
-  if (funFact) value.funFact = funFact;
-  const howKnowMakes = optionalText("howKnowMakes", input.howKnowMakes, LIMITS.longText);
-  if (howKnowMakes) value.howKnowMakes = howKnowMakes;
-
-  // invite channel / whatsapp
-  if (!input.inviteChannel) errors.inviteChannel = "Required";
-  else value.inviteChannel = input.inviteChannel;
-
-  const rawWhatsapp = clean(input.whatsapp);
-  if (input.inviteChannel === "whatsapp") {
-    if (!rawWhatsapp) errors.whatsapp = "Required";
-    else if (rawWhatsapp.length > LIMITS.whatsapp) {
-      errors.whatsapp = `Max ${LIMITS.whatsapp} characters`;
-    } else {
-      const normalized = normalizeWhatsapp(rawWhatsapp);
-      if (!normalized) errors.whatsapp = "Enter a valid number";
-      else value.whatsapp = normalized;
-    }
-  } else if (rawWhatsapp) {
-    errors.whatsapp = "Only allowed when the invite channel is WhatsApp";
   }
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };

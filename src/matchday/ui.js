@@ -7,6 +7,7 @@ import { formatSeat } from '../lib/seat.ts';
 import { shirtFor } from '../lib/keepsake.ts';
 import { buildIcs, googleCalendarUrl, ICS_FILE_NAME } from '../lib/calendar.ts';
 
+const SEND_CODE = 'Email me a code';
 export const SEND_FAILED = "I couldn't send your reply. Try again.";
 
 // DOM helper: strings become text nodes, never markup.
@@ -101,17 +102,17 @@ export function statusLine(tone, text, attrs = {}) {
 // Open on wide screens, collapsed on phones, where the whole notice is ~5 lines and would crowd the centred card. The full page (fallback) shows it inline as one sentence.
 export function privacyNotice({ capped = true, side = 'home' } = {}) {
   if (!EVENT.privacy) return Object.assign(h('p', { class: 'notice' }), { setSide() {} });   // missing config: the form is closed in production anyway, so render nothing rather than throw
-  const P = EVENT.privacy, link = /^https:\/\//.test(P.policyUrl) ? h('a', { href: P.policyUrl, target: '_blank', rel: 'noopener noreferrer', text: ' Full notice' }) : null;
+  const P = EVENT.privacy, link = /^https:\/\//.test(P.policyUrl) ? h('a', { href: P.policyUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Full notice' }) : null;
   const val = (k) => (typeof P[k] === 'string' && P[k].trim() ? P[k] : `[${k} missing]`);   // a missing/blank key shows as "[contact missing]", never "undefined"; any non-blank string (placeholders too) shows as written
   // The wording follows the side: a decline only gives a name and email (or, name-only, a name and an optional reason), so it never claims the rest. setSide(s) swaps it
   // when the guest changes an answer: side is 'home', 'away' (name and email) or 'decline' (name-only, fields.js noticeSide).
   // lead + ' ' + rest is the one notice sentence (NOTICE_VERSION covers it), split so the lead can be the summary; only the lead depends on the side.
-  const WHAT = { decline: 'your first name, surname and, if you give one, a short reason only', away: 'your name and email only', home: 'your name, shirt name (if you give one), email, sport, team, how you want the details sent (and your WhatsApp number if you pick WhatsApp), and whether you bring a plus-one (and their name if you give it) only' };
+  const WHAT = { decline: 'your first name, surname and, if you give one, a short reason only', away: 'your name and email only', home: 'your name, shirt name (if you give one), email, sport, team, and whether you bring a plus-one (and their name if you give it) only' };
   const lead = (s) => `${val('responsibleParty')} uses ${WHAT[s] ?? WHAT.home} to manage RSVPs for this event${s === 'home' || !WHAT[s] ? ' and send you event details' : ''}.`;
   const rest = () => `Replying is optional. I delete your details ${val('retention')}. You can ask to see, correct or delete them at ${val('contact')}.`;
   const t1 = document.createTextNode(lead(side)), t2 = document.createTextNode(rest()), setSide = (s) => { t1.data = lead(s); t2.data = rest(); };
-  if (!capped) return Object.assign(h('p', { class: 'notice' }, t1, ' ', t2, link), { setSide });
-  return Object.assign(h('details', { class: 'notice', open: !matchMedia('(max-width: 560px)').matches }, h('summary', {}, t1), h('p', {}, t2, link)), { setSide });
+  if (!capped) return Object.assign(h('p', { class: 'notice' }, t1, ' ', t2, link && ' ', link), { setSide });
+  return Object.assign(h('details', { class: 'notice', open: !matchMedia('(max-width: 560px)').matches }, h('summary', {}, t1), h('p', {}, t2, link && ' ', link)), { setSide });
 }
 
 // Closing card for a saved RSVP, built from the server's saved/updated reply { status, firstName, attending, ticketNo }. The one exception is a name-only decline (r.nameOnly):
@@ -122,15 +123,16 @@ export const seatNo = formatSeat;   // lib/seat.ts: three digits, 007
 export const STUB = { line: 'Thirty · New signing', signed: 'Signed', pencilled: 'Pencilled in' };
 export function confirmCard(r, { id = 'd-h', level = 'h2', redRoom = false } = {}) {
   if (redRoom) return withStub(confirmCard(r, { id, level }), r);
+  const SEE_YOU = `See you at ${EVENT.venue}, at ${EVENT.kickOff}.`;
   const back = r.status === 'updated', no = r.attending === 'no', maybe = r.attending === 'maybe';
   const who = r.answers?.preferredName?.trim() || r.firstName;   // the name the shirt and poster carry: preferred, else first
   const kicker = no ? 'Reply saved' : maybe ? 'Pencilled in' : 'Signed';
   const heading = no ? `${back && !r.nameOnly ? 'Updated' : 'Noted'}, ${who}` : back ? `Welcome back, ${who}` : maybe ? `Pencilled in, ${who}` : `You're in, ${who}`;
   const body = r.nameOnly ? "You'll be missed. If plans change, open your invite link again."   // a name-only decline gave no email: never point at one
     : no ? 'You are down as not coming. Use the same email to change your answer.'
-    : back ? `Your answer is updated and seat ${seatNo(r.ticketNo)} is kept. I'll send the venue and details closer to the day.`
-    : maybe ? `Seat ${seatNo(r.ticketNo)} is held while you decide. Use the same email to change your answer. I'll send the venue and details closer to the day.`
-    : `I'll send the venue and details closer to the day.`;
+    : back ? `Your answer is updated and seat ${seatNo(r.ticketNo)} is kept. ${SEE_YOU}`
+    : maybe ? `Seat ${seatNo(r.ticketNo)} is held while you decide. Let me know by ${EVENT.replyBy}: open this link again and use the same email.`
+    : `${SEE_YOU} Plans change? Open this link again and reply with the same email.`;
   return [h('p', { class: 'kicker', text: kicker }), h(level, { id, class: 'display', tabindex: '-1', text: heading }), h('p', { text: body }), no ? null : h('p', { class: 'dress', text: EVENT.dressCode }),
     no ? null : h('p', { class: 'seat', text: `Seat ${seatNo(r.ticketNo)} · Shirt ${r.ticketNo}` }), no ? null : keepsakeRow(r), h('p', { class: 'sign', text: 'Makes' })].filter(Boolean);
 }
@@ -177,9 +179,9 @@ export function fastLaneForm({ onSend, capped = true, init = {}, errors = null, 
   }
   const notice = privacyNotice({ capped, side: noticeSide(init) });
   const f = fieldsForm({ keys: FAST_KEYS, id: 'fl', init, onValid: (values) => { if (getState() === 'sending' || getState() === 'sent') return; onSend({ side: values.attending === 'no' ? 'away' : 'home', values }); },
-    onChange: (v) => notice.setSide(noticeSide(v)) });
+    onChange: (v) => { notice.setSide(noticeSide(v)); btn.textContent = noticeSide(v) === 'decline' ? 'Continue' : SEND_CODE; } });
   const form = f.form; form.id = 'fast-form'; form.name = 'rsvp';
-  const btn = h('button', { class: 'btn', type: 'submit', text: 'Continue' });
+  const btn = h('button', { class: 'btn', type: 'submit', text: SEND_CODE });
   // The card replaces this form's nodes when it closes; the first state change after that releases the subscription (there is no close event to hook).
   let shown = false;
   const sync = (st) => { if (form.isConnected) shown = true; else if (shown) { off(); return; } btn.disabled = st === 'sending' || st === 'sent'; };
@@ -191,7 +193,7 @@ export function fastLaneForm({ onSend, capped = true, init = {}, errors = null, 
 }
 
 // The reply page's group markers (numeral + name), shown ahead of the first field of each group that has a field showing. A decline (attending "no") shows none, as in the draft.
-const REPLY_GROUPS = [['I', 'The player', ['firstName', 'surname', 'preferredName']], ['II', 'Contact', ['email', 'inviteChannel', 'whatsapp']], ['III', 'The supporter', ['sport', 'otherSport', 'team']], ['IV', 'Matchday', ['plusOne', 'plusOneName']]];
+const REPLY_GROUPS = [['I', 'The player', ['firstName', 'surname', 'preferredName']], ['II', 'Contact', ['email']], ['III', 'The supporter', ['sport', 'otherSport', 'team']], ['IV', 'Matchday', ['plusOne', 'plusOneName']]];
 // redRoom only, on a fast-lane form that is already built: the privacy notice moves to sit under the first question (hidden until it is answered, as in the draft), the group markers go in, and a trailing
 // "(optional)" in a label is set small. Nothing changes which fields show, their order, ids, or any label's text.
 function replyLayout(f, notice) {

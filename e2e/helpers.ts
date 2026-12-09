@@ -44,7 +44,7 @@ export type Answers = {
   surname?: string;
   /** Required except for a name-only decline (`attending: "no", repliedBefore: "no"`), which has no email field. */
   email?: string;
-  /** Only for `attending: "no"`: the "Have you replied before?" answer. Defaults to "yes" (the email + code path). */
+  /** Only for `attending: "no"`: the "Did you say Yes or Not sure here before?" answer. Defaults to "yes" (the email + code path). */
   repliedBefore?: "yes" | "no";
   /** Only for a name-only decline. */
   reason?: string;
@@ -63,7 +63,7 @@ export async function fillFastLane(page: Page, a: Answers) {
   if (a.surname !== undefined || a.attending !== undefined) await form.getByLabel("Surname").fill(a.surname ?? "Lovelace");
   if (a.attending === "no") {
     // The fast lane has two radiogroups with a "Yes" button: scope by the group's accessible name.
-    const replied = form.getByRole("radiogroup", { name: "Have you replied before?" });
+    const replied = form.getByRole("radiogroup", { name: "Did you say Yes or Not sure here before?" });
     const nameOnly = a.repliedBefore === "no";
     await replied.getByRole("radio", { name: nameOnly ? "No, first time" : "Yes, use my email", exact: true }).click();
     if (nameOnly) {
@@ -81,7 +81,7 @@ export async function fillFastLane(page: Page, a: Answers) {
 }
 
 export async function submitFastLane(page: Page) {
-  await page.locator("#fast-form").getByRole("button", { name: "Continue" }).click();
+  await page.locator("#fast-form").getByRole("button", { name: /Email me a code|Continue/ }).click();
 }
 
 /** The code card ("VAR check"): enters `code` and presses Confirm. */

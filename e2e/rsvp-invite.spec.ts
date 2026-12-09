@@ -19,8 +19,8 @@ test("pulling the ribbon opens onto the cover with the facts from config.js", as
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1).toHaveText("Makes turns thirty");
   await expect(page.locator(".cover .tag")).toHaveText(EVENT.tagline.replace(/\.\s+/, ".\n"));
-  await expect(page.locator(".cover .fixture")).toContainText(EVENT.venue);
-  await expect(page.locator(".rows")).toContainText(EVENT.date);
+  await expect(page.locator(".cover .fixture")).toContainText(EVENT.venueShort);
+  await expect(page.locator(".rows .row-line")).toContainText([EVENT.date, EVENT.kickOff, EVENT.venue, EVENT.after]);
   await expect(page.getByText(EVENT.dressCode, { exact: true })).toBeVisible();
   await expect(page.getByText(/^\d+ days? to go\.$/)).toHaveCount(1);
   await expect(page.locator("#card #fast-form")).toBeVisible();
@@ -67,6 +67,33 @@ test("no game, three.js or canvas is ever loaded", async ({ page }) => {
   await openReply(page);
   expect(heavy).toEqual([]);
   await expect(page.locator("canvas")).toHaveCount(0);
+});
+
+test("the map loads from Google only after a tap on Show map", async ({ page }) => {
+  const google: string[] = [];
+  page.on("request", (r) => { if (new URL(r.url()).hostname.endsWith("google.com")) google.push(r.url()); });
+  await page.route(/^https:\/\/([^/]+\.)?google\.com\//, (route) => route.abort());   // CI does not depend on Google
+  await openReply(page);
+  await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", EVENT.map.google);
+  await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/place\/CORNER\+DECK\/@-33\.8505032,18\.6936346,17z\/(?!.*(entry=|g_ep|skid))/);
+  await expect(page.getByRole("link", { name: "Apple Maps" })).toHaveAttribute("href", EVENT.map.apple);
+  await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", "https://waze.com/ul?ll=-33.8505032,18.6936346&navigate=yes");
+  await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", EVENT.map.waze);
+  for (const name of ["Google Maps", "Apple Maps", "Waze"]) {
+    const link = page.getByRole("link", { name });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await expect(page.getByText("Loads Google Maps.")).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  expect(google).toEqual([]);
+  await page.getByRole("button", { name: "Show map" }).click();
+  const frame = page.locator("iframe");
+  await expect(frame).toHaveCount(1);
+  await expect(frame).toHaveAttribute("src", EVENT.map.embed);
+  await expect(frame).toHaveAttribute("title", "Map of Corner Deck, Brackenfell");
+  await expect(page.getByRole("region", { name: "Map of Corner Deck" })).toBeFocused();
+  await expect.poll(() => google.length).toBeGreaterThan(0);
 });
 
 test("a dark device setting gets the night edition pictures", async ({ browser }) => {

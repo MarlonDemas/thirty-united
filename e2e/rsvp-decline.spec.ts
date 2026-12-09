@@ -137,6 +137,6 @@ test("kill switch: Check my answers, answer Yes, and the Email field is the way 
   await expect(card.getByText("Replying with just your name isn't open right now. Choose Check my answers, pick Yes, use my email, and I'll send you a code instead.")).toBeVisible();
   await card.getByRole("button", { name: "Check my answers" }).click();
   const form = page.locator("#fast-form");
-  await form.getByRole("radiogroup", { name: "Have you replied before?" }).getByRole("radio", { name: "Yes, use my email", exact: true }).click();
+  await form.getByRole("radiogroup", { name: "Did you say Yes or Not sure here before?" }).getByRole("radio", { name: "Yes, use my email", exact: true }).click();
   await expect(form.getByLabel("Email", { exact: true })).toBeVisible();
 });

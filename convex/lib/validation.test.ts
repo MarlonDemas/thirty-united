@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeWhatsapp, validateRsvp } from "./validation";
+import { validateRsvp } from "./validation";
 
 const base = { firstName: "Ada", surname: "Lovelace" };
 const yes = {
@@ -7,7 +7,6 @@ const yes = {
   attending: "yes" as const,
   sport: "football" as const,
   team: "Arsenal",
-  inviteChannel: "email" as const,
 };
 
 function errs(input: unknown) {
@@ -26,9 +25,9 @@ describe("validateRsvp", () => {
       ...yes,
       firstName: "  Ada ",
       preferredName: "   ",
-      funFact: " hi ",
+      team: " hi ",
     });
-    expect(r.ok && r.value).toMatchObject({ firstName: "Ada", funFact: "hi" });
+    expect(r.ok && r.value).toMatchObject({ firstName: "Ada", team: "hi" });
     expect(r.ok && "preferredName" in r.value).toBe(false);
   });
 
@@ -42,21 +41,16 @@ describe("validateRsvp", () => {
 
   it("enforces max lengths", () => {
     expect(errs({ ...yes, team: "x".repeat(151) })).toHaveProperty("team");
-    expect(errs({ ...yes, funFact: "x".repeat(501) })).toHaveProperty("funFact");
-    expect(errs({ ...yes, howKnowMakes: "x".repeat(501) })).toHaveProperty(
-      "howKnowMakes",
-    );
     expect(
       errs({ ...yes, sport: "other", otherSport: "x".repeat(61) }),
     ).toHaveProperty("otherSport");
   });
 
-  it("requires sport, team and inviteChannel for yes/maybe", () => {
+  it("requires sport and team for yes/maybe", () => {
     for (const attending of ["yes", "maybe"] as const) {
       const e = errs({ ...base, attending });
       expect(e).toHaveProperty("sport");
       expect(e).toHaveProperty("team");
-      expect(e).toHaveProperty("inviteChannel");
     }
   });
 
@@ -66,44 +60,6 @@ describe("validateRsvp", () => {
       "otherSport",
     );
     expect(errs({ ...yes, sport: "other", otherSport: "chess" })).toBeNull();
-  });
-
-  it("requires whatsapp iff channel is whatsapp, E.164-ish", () => {
-    expect(errs({ ...yes, inviteChannel: "whatsapp" })).toHaveProperty("whatsapp");
-    expect(errs({ ...yes, whatsapp: "+27821234567" })).toHaveProperty("whatsapp");
-    expect(
-      errs({ ...yes, inviteChannel: "whatsapp", whatsapp: "not a number" }),
-    ).toHaveProperty("whatsapp");
-    const ok = validateRsvp({
-      ...yes,
-      inviteChannel: "whatsapp",
-      whatsapp: "+27 82 123 4567",
-    });
-    expect(ok.ok && ok.value.whatsapp).toBe("+27821234567");
-    expect(
-      errs({ ...yes, inviteChannel: "whatsapp", whatsapp: "+" + "1".repeat(30) }),
-    ).toHaveProperty("whatsapp");
-  });
-
-  it("normalises whatsapp numbers to E.164", () => {
-    const cases: [string, string][] = [
-      ["082 123 4567", "+27821234567"],
-      ["+27 82 123 4567", "+27821234567"],
-      ["0027821234567", "+27821234567"],
-      ["27821234567", "+27821234567"],
-      ["+44 7700 900123", "+447700900123"],
-    ];
-    for (const [raw, expected] of cases) {
-      expect(normalizeWhatsapp(raw)).toBe(expected);
-      const r = validateRsvp({ ...yes, inviteChannel: "whatsapp", whatsapp: raw });
-      expect(r.ok && r.value.whatsapp).toBe(expected);
-    }
-    for (const bad of ["082 123", "0000000000", "abc"]) {
-      expect(normalizeWhatsapp(bad)).toBeNull();
-      expect(
-        errs({ ...yes, inviteChannel: "whatsapp", whatsapp: bad }),
-      ).toHaveProperty("whatsapp");
-    }
   });
 
   it("allows plusOneName only when plusOne", () => {
@@ -123,8 +79,7 @@ describe("validateRsvp", () => {
       attending: "no",
       preferredName: "Ad",
       plusOne: true,
-      funFact: "x",
-      whatsapp: "garbage",
+      team: "x",
     });
     expect(r.ok && r.value).toEqual({
       firstName: "Ada",
@@ -149,14 +104,15 @@ describe("validateRsvp", () => {
       firstName: "\u202EAd\u200Ba\u0000\u2066",
       surname: "\uFEFFLove\u200Dlace\u007F",
       team: "Ars\u202Cenal\u0007",
-      funFact: "line1\nline2\u200B",
+      sport: "other",
+      otherSport: "line1\nline2\u200B",
     });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.firstName).toBe("Ada");
       expect(r.value.surname).toBe("Lovelace");
       expect(r.value.team).toBe("Arsenal");
-      expect(r.value.funFact).toBe("line1 line2");
+      expect(r.value.otherSport).toBe("line1 line2");
     }
   });
 

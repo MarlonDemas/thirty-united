@@ -13,8 +13,8 @@ export const INK = { text: "#FFFFFF", moonlight: "#B7D3FA", panel: "#18131F", po
  * own copy ("21 Dec 2026", upper-cased by CSS) so the first-paint stamp never imports poster code.
  */
 export const EVENT_DATE = "21 DEC 2026"
-/** Brand: "MON 21 DEC 2026 · VENUE TBA" on the poster (decision 8). One line to change when the venue is set. */
-export const FIXTURE_LINE = `MON ${EVENT_DATE} · VENUE TBA`
+/** Brand: "MON 21 DEC 2026 · CORNER DECK" on the poster (decision 8). Short venue name, caps; one line to change if the venue moves. */
+export const FIXTURE_LINE = `MON ${EVENT_DATE} · CORNER DECK`
 /** Owner, 2026-10-15: on the saved poster only, never in the page and never on the OG image. */
 export const AI_CREDIT = "POSTER ART MADE WITH AI"
 

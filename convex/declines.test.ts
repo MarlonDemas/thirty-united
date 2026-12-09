@@ -6,7 +6,7 @@ import { PURGE_FLOOR_MS } from "./admin";
 import { newTest, PEPPER } from "./test.setup";
 
 const KEY = "invite-key-for-tests";
-const NOTICE = "popia-2026-11-v3";
+const NOTICE = "popia-2026-12-v4";
 type T = ReturnType<typeof newTest>;
 
 const args = (over: Record<string, unknown> = {}) => ({

@@ -41,9 +41,11 @@ const [Y, M, D] = CALENDAR_EVENT.date.split('-').map(Number);
 const SHORT_DATE = `${D} ${MONTHS[M - 1]} ${Y}`;
 const WEEKDAY = EVENT.date.split(' ')[0];
 
-// ---- the countdown: days, hours, minutes and seconds to local midnight on the day ---------------------------------------
+// ---- the countdown: days, hours, minutes and seconds to kick-off, 17:30 SAST (UTC+2), as one absolute instant for every viewer ---
+const [KICK_H, KICK_M] = EVENT.kickOff.split(':').map(Number);
+export const KICK_OFF_MS = Date.UTC(Y, M - 1, D, KICK_H - 2, KICK_M);
 function countdown() {
-  const target = new Date(Y, M - 1, D).getTime();
+  const target = KICK_OFF_MS;
   const cells = ['Days', 'Hours', 'Mins', 'Secs'].map((name) => ({ n: h('span', { class: 'num' }), box: null, name }));
   for (const c of cells) c.box = h('div', { class: 'count' }, c.n, label(c.name));
   const pad = (n) => String(n).padStart(2, '0');
@@ -65,6 +67,24 @@ function saveTheDate() {
   // a fresh URL a moment after each download starts, so the old one is freed and a second tap still works
   a.addEventListener('click', () => { const used = a.href; setTimeout(() => { URL.revokeObjectURL(used); a.href = URL.createObjectURL(file); }, 1000); });
   return a;
+}
+
+// ---- the map: three "open in" links, and a click-to-load Google embed (nothing is requested from Google until "Show map" is tapped) -------------------
+const pinIcon = () => svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svg('path', { d: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z' }), svg('circle', { cx: '12', cy: '10', r: '3' }));
+function mapLinks() {
+  const link = (text, href) => h('a', { class: 'btn ghost', href, target: '_blank', rel: 'noopener noreferrer', text });
+  return h('div', { class: 'maplinks' }, link('Google Maps', EVENT.map.google), link('Apple Maps', EVENT.map.apple), link('Waze', EVENT.map.waze));
+}
+function mapCard() {
+  const btn = h('button', { class: 'btn ghost', type: 'button', text: 'Show map' });
+  const box = h('div', { class: 'mapbox', role: 'region', 'aria-label': 'Map of Corner Deck', tabindex: '-1' },
+    h('div', { class: 'mapph' }, pinIcon(), h('p', { class: 'serif', text: EVENT.venue }), btn, h('p', { class: 'mapcap', text: 'Loads Google Maps.' })));
+  btn.addEventListener('click', () => {
+    const frame = h('iframe', { class: 'mapframe', title: `Map of ${EVENT.venue}`, loading: 'lazy', referrerpolicy: 'strict-origin-when-cross-origin', allowfullscreen: true, src: EVENT.map.embed });
+    box.replaceChildren(frame);
+    box.focus();   // the button is gone; keep focus on the region, so the next Tab enters the map
+  });
+  return box;
 }
 
 // ---- the gift box: tap, or drag the tag down, to pull the ribbon -------------------------------------------------------
@@ -111,7 +131,7 @@ export function createInvite() {
       h('div', { class: 'para', 'aria-hidden': 'true' }, h('span', { text: '30' })),
       h('div', { class: 'fixture' },
         h('div', {}, label(WEEKDAY), h('span', { class: 'v', text: SHORT_DATE })),
-        h('div', {}, label('Ground'), h('span', { class: 'v it', text: EVENT.venue })))),
+        h('div', {}, label('Ground'), h('span', { class: 'v', text: EVENT.venueShort })))),
     h('p', { class: 'tag intro d4', text: tagline }),
     h('p', { class: 'cue intro d5', 'aria-hidden': 'true' }, h('span', { text: 'Turn the page' }), chevron())));
 
@@ -119,13 +139,14 @@ export function createInvite() {
     pic(lightsLight, lightsDark, '', 'art lights', 780, 274),
     sectionHead('01', 'Countdown', 'Until matchday'), countdown());
 
+  const [weekday, ...dayRest] = EVENT.date.split(' ');   // "Monday / 21 December 2026": the day, month and year stay together so a narrow screen breaks after the weekday
   const row = (k, v, italic) => h('div', { class: 'row-line slide-r' }, label(k), h('span', { class: italic ? 'v it' : 'v', text: v }));
   const ground = h('section', { class: 'sec' },
     pic(standLight, standDark, 'Makes in a Manchester United shirt, one foot on a football', 'art cut person', 440, 952),
     sectionHead('02', 'The ground', 'Where and when'),
-    h('div', { class: 'rows' }, row('Date', EVENT.date), row('Kick-off', 'To be confirmed', true), row('Venue', EVENT.venue, true)),
-    h('p', { class: 'body rv', text: "I'll send the venue and details closer to the day. Save the date for now." }),
-    saveTheDate());
+    h('div', { class: 'rows' }, row('Date', `${weekday} ${dayRest.join('\u00a0')}`), row('Kick-off', EVENT.kickOff), row('Venue', EVENT.venue), row('Then', EVENT.after)),
+    h('p', { class: 'body rv', text: `We meet at ${EVENT.venueShort} at ${EVENT.kickOff}. Everyone pays for their own meal, so order whatever you like. Their steak special is R115 for a 200 g steak and chips. From there we go straight to a house in Northpine for cake. Not sure of the address? Ask me.` }),
+    mapCard(), mapLinks(), saveTheDate());
 
   const kit = h('section', { class: 'sec' },
     pic(shirtLight, shirtDark, '', 'art cut shirt', 420, 484),
@@ -138,6 +159,8 @@ export function createInvite() {
   const rsvp = h('section', { class: 'sec', id: 'rsvp' },
     pic(signingLight, signingDark, 'Makes holding up a Manchester United shirt', 'art cut person', 460, 939),
     sectionHead('04', 'Your reply', 'Join the squad', 'rsvp-h'),
+    h('p', { class: 'body rv', text: "Already replied? You're on the list. Reply again with the same email only to change your answer." }),
+    h('p', { class: 'body rv', text: `Reply by ${EVENT.replyBy} so I have a final count.` }),
     h('div', { class: 'ticket' },
       h('div', { class: 'stub-top', 'aria-hidden': 'true' }, label('Admission · Thirty'), h('span', { class: 'label', text: SHORT_DATE })),
       reply.el));
