@@ -49,6 +49,18 @@ Configured in `netlify.toml`.
 - `CONVEX_DEPLOY_KEY` stays Production-scoped in the Netlify UI.
 - The build refuses a non-production `NODE_ENV`, so don't set `NODE_ENV` in the Netlify site's environment variables.
 
+## Host dashboard
+
+A read-only page for checking RSVPs on your phone, instead of `npx convex run --prod admin:summary`. It shows the headcount, each reply (name, surname, answer, plus-one, team, seat, reply time in SAST) and the name-only declines, labelled self-reported. It never shows email, WhatsApp, fun fact or how they know you.
+
+- **Turn it on** (you run this yourself, once): `K=$(openssl rand -hex 32); printf %s "$K" | npx convex env set HOST_KEY --prod; printf %s "$K" | pbcopy; unset K`. Paste the key into your password manager, then clear the clipboard.
+- **Use it:** open `https://thirty-united.netlify.app/host/` and paste the key. The key is held in memory only and is cleared when you leave the page. Refresh re-reads the data.
+- **Kill switch / rotate:** `npx convex env remove HOST_KEY --prod` switches it off at once; run the turn-on command again for a new key.
+- The key stays with you alone. Giving it to anyone else is a privacy-notice change.
+- Previews have no `HOST_KEY`. Until `convex/host.ts` is pushed to the previews deployment the page shows "Couldn't reach the server."; once it is, the page shows "The dashboard is switched off."
+- `HOST_KEY` must be at least 32 characters and different from `INVITE_KEY`, or the dashboard stays off. It is a Convex variable only: never a `VITE_*` one.
+- The page is a second Vite pass (`vite build --mode host`, part of `pnpm build`), so the guest page's build output is unchanged.
+
 ## Admin commands
 
 Host-only, run through the Convex CLI. Check which deployment your CLI points at before you run them.

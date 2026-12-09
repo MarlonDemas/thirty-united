@@ -53,3 +53,16 @@
   for = "/world/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+# Host dashboard: never indexed, never cached. The /* block above still applies (CSP etc.); these add to it.
+[[headers]]
+  for = "/host/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/host"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

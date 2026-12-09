@@ -1,0 +1,63 @@
+/* Host dashboard: a plain phone tool. Tokens and fonts are the programme's (src/matchday/programme.css), copied so this
+   page does not load the guest stylesheet. Keep the values in step with it. */
+@font-face{font-family:"Inter Tight";src:url(/world/fonts/InterTight-var-latin.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(/world/fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+
+:root{
+  --pg-serif:"Cormorant Garamond",Georgia,serif;--pg-sans:"Inter Tight","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --bg:#F3EEE4;--ticket:#FBF8F2;--ink:#161412;--muted:#4A433B;--label:#6E5A2C;--gold:#A88B4C;
+  --line:rgba(22,20,18,.2);--line-strong:#161412;--field-line:#8C8378;--solid:#161412;--on-solid:#F3EEE4;
+  --danger:#A31F2C;--success:#2F6B47;--warning:#7A5200;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#161412;--ticket:#1E1B18;--ink:#F3EEE4;--muted:#CFC6B8;--label:#C9B07A;
+  --line:rgba(243,238,228,.2);--line-strong:#F3EEE4;--field-line:#6E665C;--solid:#F3EEE4;--on-solid:#161412;
+  --danger:#FF8A7A;--success:#8EDDA9;--warning:#FFC978}}
+
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--pg-sans);-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:20px 16px 48px;padding-bottom:max(48px,env(safe-area-inset-bottom))}
+h1,h2{font-family:var(--pg-serif);font-weight:500;margin:0}
+h1{font-size:32px;line-height:1.1}
+h2{font-size:22px;margin:28px 0 10px}
+.kicker{margin:0 0 4px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--label)}
+.note{margin:6px 0 0;font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+button,input{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:0;background:transparent;cursor:pointer}
+button.primary{background:var(--solid);color:var(--on-solid);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Key form */
+form{margin-top:24px}
+label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+input[type=password]{width:100%;min-height:48px;padding:0 12px;background:var(--ticket);border:1px solid var(--field-line);border-radius:0}
+form button{width:100%;margin-top:12px}
+.msg{margin:14px 0 0;padding:12px 14px;font-size:15px;background:var(--ticket);border:1px solid var(--line);border-left:3px solid var(--danger);color:var(--danger)}
+.msg.off{border-left-color:var(--warning);color:var(--warning)}
+
+/* Dashboard */
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bar .acts{display:flex;gap:8px}
+.counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.counts li{grid-column:span 2;padding:10px 12px;background:var(--ticket);border:1px solid var(--line)}
+.counts .n{display:block;font:500 30px/1.1 var(--pg-serif)}
+.counts .l{font-size:13px;color:var(--muted)}
+.counts .big{grid-column:span 4;border-color:var(--line-strong)}
+.chips{display:flex;gap:8px;margin:12px 0}
+.chips button{flex:1;padding:0 8px}
+.chips button[aria-pressed=true]{background:var(--solid);color:var(--on-solid);font-weight:600}
+.sortbtn{width:100%;margin-bottom:12px}
+ul.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.list li{padding:12px 14px;background:var(--ticket);border:1px solid var(--line)}
+.row1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.who{font-weight:600;overflow-wrap:anywhere}
+.pill{flex:none;padding:2px 8px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border:1px solid currentColor}
+.pill.yes{color:var(--success)}.pill.maybe{color:var(--warning)}.pill.no{color:var(--danger)}
+.meta{margin:4px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.empty{padding:14px;color:var(--muted);border:1px dashed var(--line)}
+@media (forced-colors:active){button,input,.pill{border:1px solid ButtonBorder}}
