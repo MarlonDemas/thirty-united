@@ -326,3 +326,6 @@ dialog.poster .err{margin:6px 0 0;font-size:13px;color:var(--danger)}
 @keyframes pageTurn{to{transform:rotateX(38deg) translateY(-60px) scale(.86);opacity:0}}
 @keyframes para{to{transform:translateY(90px) scale(1.08);opacity:.3}}
 @keyframes run{from{left:0;transform:rotate(0)}to{left:calc(100% - 12px);transform:rotate(1080deg)}}
+/* Cormorant defaults to old-style figures ("3o years in", a code "1" like an "I"); the font shorthands above reset this, so it comes last. */
+.tag,.reply h2,.reply .cell,.reply .sign,.mapph .serif,dialog.poster h2{font-variant-numeric:lining-nums}
+.reply .cell{font-variant-numeric:lining-nums tabular-nums}

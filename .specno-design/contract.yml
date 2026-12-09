@@ -4,11 +4,11 @@ compatiblePluginRange: ">=0.2.0,<1.0.0"
 clientName: thirty-united
 clientDisplayName: "Thirty United"
 stack: web-vite
-lastUpdated: "2026-11-18"
+lastUpdated: "2026-12-09"
 direction: direction.md
 chosenDirection: D
 chosenDirectionName: "Matchday: The Signing"
-colorScheme: dark
+colorScheme: both   # shipped: ivory programme in light, night edition in dark (device setting); the retired Red Room and the game were dark only
 pendingOwnerDecisions:
   - "G1 approval: in review, not approved. Remaining: a file of at least 1080x1920 (it is 941x1672) and a lights-off edit (the floodlights are on in G1; the lights-on version becomes the lit-stadium plate source)."
 acceptedOwnerDecisions:
@@ -23,7 +23,9 @@ acceptedOwnerDecisions:
   - "Draft copy and timing stay as built: panel shows straight away, No ending has no warm closing line, Chapter 2 standfirst is \"Your name goes on the back. A few lines so I can seat you properly.\" (owner, 2026-10-15)."
   - "Live shirt name: until Surname has a value, the shirt shows only the first word of the name (owner, 2026-10-15)."
   - "AI credit on the saved poster: \"Poster art made with AI\", small, in moonlight next to the credit line, over a panel scrim; saved poster only, not in the live page UI and not on the OG image (owner, 2026-10-15). Original ChatGPT exports with C2PA metadata are kept by the owner outside the repo."
-  - "Invitation and reply pages: 2a, The Red Room (owner, 2026-11-18), replacing L2 Ivory and crimson (2026-11-16). Overturns no gold, no shadow and no texture for those pages only; the game keeps Direction D. See tokens.md and feedback.md."
+  - "Shipped invitation and reply pages (2026-12-03): the matchday programme, ivory paper and ink in light and a night edition in dark, replacing the Red Room (superseded). Tokens in src/matchday/programme.css. Also shipped: the map card with three map buttons (Google Maps and Apple Maps on one row, Waze below) and the host dashboard at /host/ (src/host/). Cormorant Garamond digits use lining figures (2026-12-09)."
+  - "Crest exception (owner, 2026-12-09): Makes's own photos may show his Manchester United shirt with its crest and sponsor marks. The no-club-marks rule still applies to all new artwork."
+  - "Superseded: Invitation and reply pages: 2a, The Red Room (owner, 2026-11-18), replacing L2 Ivory and crimson (2026-11-16). Overturns no gold, no shadow and no texture for those pages only; the game keeps Direction D. See tokens.md and feedback.md."
 maintainers:
   - marlon@specno.com
 files:
