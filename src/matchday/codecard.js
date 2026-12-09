@@ -15,7 +15,7 @@ export function codeCard({ side, getValues, setEmail, onSaved, onFix, onClosed, 
   let busy = false, needNew = false, dailyCap = false, coolUntil = 0, timer = 0, disposed = false, started = false;
   const email = () => getValues().email;
   const emailText = h('b', { class: 'mono' });
-  const intro = h('p', {}, 'Your 6-digit code goes to ', emailText, '. It lasts 10 minutes.');
+  const intro = h('p', {}, 'Your reply saves when you enter the 6-digit code I sent to ', emailText, '. It lasts 10 minutes. Not in your inbox? Check spam.');
   const input = h('input', { id: id + '-code', name: 'one-time-code', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '12', pattern: '[0-9]*', placeholder: '000000', 'aria-describedby': id + '-st', class: 'code' });
   const label = h('label', { for: id + '-code', text: 'Your code' });
   const slot = h('div', { id: id + '-st', class: 'slot' });
@@ -28,7 +28,7 @@ export function codeCard({ side, getValues, setEmail, onSaved, onFix, onClosed, 
   const emailGo = h('button', { class: 'btn ghost', type: 'submit', text: 'Send a code to this email' });
   const emailForm = h('form', { class: 'ce', novalidate: true, hidden: true }, h('label', { for: id + '-email', text: 'Email' }), emailIn, emailErr, h('div', { class: 'row' }, emailGo));
   const form = h('form', { novalidate: true, autocomplete: 'off' }, label, input, slot, h('div', { class: 'row' }, confirm, resend), h('div', { class: 'row' }, fix, change));
-  const heading = h(level, { id: id + '-h', tabindex: '-1', text: 'Check your inbox' });
+  const heading = h(level, { id: id + '-h', tabindex: '-1', text: 'Last step: your code' });
   const nodes = [h('p', { class: 'kicker', id: id + '-k', text: 'VAR check' }), heading, intro, form, emailForm];
 
   const say = (tone, text, attrs) => slot.replaceChildren(statusLine(tone, text, attrs));

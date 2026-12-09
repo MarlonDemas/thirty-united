@@ -2,7 +2,7 @@
 // No imports, so every module can read it without circular-import trouble.
 // Makes's 30th (DESIGN.md sections 2 and 3). Kick-off is 17:30 SAST (UTC+2).
 export const EVENT = {
-  title: 'Makes turns 30', date: 'Monday 21 December 2026', venue: 'Corner Deck, Brackenfell', venueShort: 'Corner Deck', kickOff: '17:30', after: 'Cake in Northpine', host: 'Makes',
+  title: 'Makes turns 30', date: 'Monday 21 December 2026', venue: 'Corner Deck, Brackenfell', venueShort: 'Corner Deck', kickOff: '17:30', replyBy: 'Saturday 12 December', after: 'Cake at a house in Northpine', host: 'Makes',
   tagline: '30 years in. Still playing to win.',
   dressCode: 'Semi-casual, in your jersey. Any club, any sport, any era. No jersey? Wear red.',
   shortDate: '21 DEC 2026',   // the stamp on the shirt stub

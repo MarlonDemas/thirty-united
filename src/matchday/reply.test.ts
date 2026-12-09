@@ -24,9 +24,9 @@ async function checkMyAnswers(reply: unknown) {
   submitDecline.mockResolvedValue(reply)
   document.body.append(createReply().el)
   radio('Can you make it?', "Can't make it").click()
-  radio('Have you replied before?', 'No, first time').click()
+  radio('Did you say Yes or Not sure here before?', 'No, first time').click()
   type('fl-firstName', 'Mary'); type('fl-surname', 'Smith')
-  button('Continue').click()
+  button('Email me a code').click()
   await until(() => button('Check my answers'))
   button('Check my answers').click()
 }

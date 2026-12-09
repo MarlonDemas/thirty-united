@@ -187,7 +187,7 @@ describe('fastLaneForm redRoom: privacy notice', () => {
   ])('should_show_the_notice_inside_the_form_before_the_first_personal_field_after_%s_%s', (answer, replied) => {
     const form = build(true)
     pick(form, 'Can you make it?', answer as string)
-    if (replied) pick(form, 'Have you replied before?', replied)
+    if (replied) pick(form, 'Did you say Yes or Not sure here before?', replied)
     expect(shown(notice(form))).toBe(true)
     expect(form.contains(notice(form))).toBe(true)
     expect(form.id).toBe('fast-form')
@@ -198,7 +198,7 @@ describe('fastLaneForm redRoom: privacy notice', () => {
   ])('should_keep_the_wording_identical_to_the_game_form_after_%s_%s', (answer, replied) => {
     const a = build(true)
     const b = build(false)
-    for (const f of [a, b]) { pick(f, 'Can you make it?', answer as string); if (replied) pick(f, 'Have you replied before?', replied) }
+    for (const f of [a, b]) { pick(f, 'Can you make it?', answer as string); if (replied) pick(f, 'Did you say Yes or Not sure here before?', replied) }
     expect(notice(a).textContent).toBe(notice(b).textContent)
     expect(notice(a).textContent).toMatch(/uses .+ to manage RSVPs/)
   })
@@ -225,7 +225,7 @@ describe('fastLaneForm redRoom: group markers', () => {
   it.each([[null], ['No, first time'], ['Yes, use my email']])('should_show_no_markers_for_cant_make_it_(replied_before:_%s)', (replied) => {
     const form = build(true)
     pick(form, 'Can you make it?', "Can't make it")
-    if (replied) pick(form, 'Have you replied before?', replied)
+    if (replied) pick(form, 'Did you say Yes or Not sure here before?', replied)
     expect(markersShown(form)).toEqual([])
   })
   it('should_hide_markers_again_when_the_guest_changes_the_answer_to_cant_make_it', () => {
@@ -260,7 +260,7 @@ describe('fastLaneForm redRoom: "(optional)" in labels', () => {
   })
   it('should_wrap_optional_in_small_on_the_decline_reason', () => {
     const form = build(true)
-    pick(form, 'Can you make it?', "Can't make it"); pick(form, 'Have you replied before?', 'No, first time')
+    pick(form, 'Can you make it?', "Can't make it"); pick(form, 'Did you say Yes or Not sure here before?', 'No, first time')
     const l = labelOf(form, 'fl-reason')
     expect(l.textContent).toBe('Reason (optional)')
     expect(l.querySelector('small')!.textContent).toBe('(optional)')

@@ -139,12 +139,13 @@ export function createInvite() {
     pic(lightsLight, lightsDark, '', 'art lights', 780, 274),
     sectionHead('01', 'Countdown', 'Until matchday'), countdown());
 
+  const [weekday, ...dayRest] = EVENT.date.split(' ');   // "Monday / 21 December 2026": the day, month and year stay together so a narrow screen breaks after the weekday
   const row = (k, v, italic) => h('div', { class: 'row-line slide-r' }, label(k), h('span', { class: italic ? 'v it' : 'v', text: v }));
   const ground = h('section', { class: 'sec' },
     pic(standLight, standDark, 'Makes in a Manchester United shirt, one foot on a football', 'art cut person', 440, 952),
     sectionHead('02', 'The ground', 'Where and when'),
-    h('div', { class: 'rows' }, row('Date', EVENT.date), row('Kick-off', EVENT.kickOff), row('Venue', EVENT.venue), row('Then', EVENT.after)),
-    h('p', { class: 'body rv', text: `We meet at ${EVENT.venueShort} at ${EVENT.kickOff}. Everyone pays for their own meal, so order whatever you like. Their steak special is R115 for a 200 g steak and chips. From there we go straight to Northpine for cake. Not sure of the address? Ask me.` }),
+    h('div', { class: 'rows' }, row('Date', `${weekday} ${dayRest.join('\u00a0')}`), row('Kick-off', EVENT.kickOff), row('Venue', EVENT.venue), row('Then', EVENT.after)),
+    h('p', { class: 'body rv', text: `We meet at ${EVENT.venueShort} at ${EVENT.kickOff}. Everyone pays for their own meal, so order whatever you like. Their steak special is R115 for a 200 g steak and chips. From there we go straight to a house in Northpine for cake. Not sure of the address? Ask me.` }),
     mapCard(), mapLinks(), saveTheDate());
 
   const kit = h('section', { class: 'sec' },
@@ -158,6 +159,8 @@ export function createInvite() {
   const rsvp = h('section', { class: 'sec', id: 'rsvp' },
     pic(signingLight, signingDark, 'Makes holding up a Manchester United shirt', 'art cut person', 460, 939),
     sectionHead('04', 'Your reply', 'Join the squad', 'rsvp-h'),
+    h('p', { class: 'body rv', text: "Already replied? You're on the list. Reply again with the same email only to change your answer." }),
+    h('p', { class: 'body rv', text: `Reply by ${EVENT.replyBy} so I have a final count.` }),
     h('div', { class: 'ticket' },
       h('div', { class: 'stub-top', 'aria-hidden': 'true' }, label('Admission · Thirty'), h('span', { class: 'label', text: SHORT_DATE })),
       reply.el));
