@@ -5,7 +5,7 @@ profileVersion: "1.0.0"
 clientName: thirty-united
 stack: web-vite
 direction: D
-lastUpdated: "2026-11-18"
+lastUpdated: "2026-12-09"
 ---
 
 # Components: Thirty United
@@ -23,7 +23,7 @@ The poster and the step panel. A world stage fills the screen behind everything 
 | Area | Profile or shadcn default | This project | Why |
 |---|---|---|---|
 | Primitive library | shadcn/ui with Radix | shadcn `base-nova` style on Base UI (`@base-ui/react`, per `components.json`) | Already scaffolded. Use the Base UI idioms (`render` prop, no `asChild`) |
-| Theme | Light and dark | Dark only, `color-scheme: dark`; no `.dark` toggle and no light block | Direction D: the world persists behind every beat (owner, 2026-10-14 and 2026-10-15) |
+| Theme | Light and dark | The game (retired) was dark only. The shipped invitation, reply and host pages follow the device: ivory programme in light, night edition in dark (`prefers-color-scheme`, no toggle) | The programme replaced the Red Room and the game on 2026-12-03 |
 | Radius | `--radius: 0.625rem` | `--radius: 0` | Poster grammar is square; the panel is a hard-edged band |
 | Shadows and cards | `Card` with border and shadow | No `Card`, no shadows, no gradients on the UI layer. The panel is the one surface; field groups are a `fieldset` with a 1 px `line` top rule and a caps legend, never a four-sided box inside the panel | Depth lives in the poster. A box inside the panel is a box inside a box. The invitation and reply pages are the exception (2a, The Red Room): one shadow on the sheet and one on the red stub, no other |
 | Fonts | Geist Variable | Barlow Condensed, Source Serif 4, Inter, JetBrains Mono (all self-hosted); the SVG title lockups are outlined Barlow Condensed 700 | `tokens.md` typography (owner accepted) |
@@ -79,6 +79,16 @@ Surface layer (owner, 2026-11-18); the game's components above are unchanged. To
 - **Confirmation:** a red shirt stub with a "Signed · 21 Dec 2026" stamp (Yes) or a dashed pencilled stub with a "Pencilled in" stamp (Not sure yet). Decline and closed cards use the same sheet.
 - **Open items:** the capsule halves differ in fill (outlined, red); the serif is used beyond the name. Neither is a recorded decision (`feedback.md`, 2026-11-18).
 
+## Shipped programme invitation and host dashboard (2026-12-09)
+
+What ships now; the Red Room section above is the earlier layer, kept for history. Tokens and rules are in `src/matchday/programme.css` (guest page) and `src/host/host.css` (host page, values copied).
+
+- **Themes:** ivory programme in light (paper `#F3EEE4`, ink, deep red, antique gold), night edition in dark (`#161412`, ivory, gold frame). Chosen by the device setting.
+- **Numerals:** Cormorant Garamond digits use lining figures (`font-variant-numeric: lining-nums`; `tabular-nums` on the code cells and countdown), so "30" and the code "1" and "0" read clearly. The `font` shorthand resets this property, so the rule comes after the font declarations.
+- **Map card:** venue, a click-to-load Google embed ("Show map", nothing is requested from Google until the tap), and three map buttons: Google Maps and Apple Maps on one row, Waze on the row below (2 + 1).
+- **Host dashboard (`/host/`):** a read-only phone page for the host, behind a host key held in memory only (cleared on Lock and pagehide). Sections in order: "Updated" stamp, headcount hero (expected on the night, Yes + plus-ones, days to go, Yes/Maybe/No bar, "If every Maybe comes"), "For the table" (numbered Yes guests with each plus-one on their own line and a Copy names button), "Still deciding" (Maybe replies, oldest first, with days ago), "Replies" with counts on the All/Yes/Maybe/No chips and a sort, and name-only declines. Counts are made client-side from the guest rows. Guest strings render with `textContent`; no emails are shown.
+- **Crest exception (owner, 2026-12-09):** Makes's own photos may show his Manchester United shirt with its crest and sponsor marks. New artwork still follows the no-club-marks rule in "Never".
+
 ## Never
 
-Official club crest, badge, wordmark, kit, sponsor, starball, devil or trident, anywhere; confetti, balloons or gold foil; shadows or gradients on the game's UI layer (the invitation and reply pages have their own, in `tokens.md`); red fills beyond the primary button; `poster-red` on the UI layer; toasts; any dialog other than the poster viewer; a light theme (the invitation and reply pages are dark); readable text on the moving scene; wipes or page fades between beats; numerals on the code lamps or a scoreboard of digits; the shirt number as a form row; a torn or deckled panel edge; one question per screen; a poster for a No.
+Official club crest, badge, wordmark, kit, sponsor, starball, devil or trident, anywhere; confetti, balloons or gold foil; shadows or gradients on the game's UI layer (the invitation and reply pages have their own, in `tokens.md`); red fills beyond the primary button; `poster-red` on the UI layer; toasts; any dialog other than the poster viewer; a light theme for the game (the shipped invitation, reply and host pages have an ivory light edition and a night edition); readable text on the moving scene; wipes or page fades between beats; numerals on the code lamps or a scoreboard of digits; the shirt number as a form row; a torn or deckled panel edge; one question per screen; a poster for a No.

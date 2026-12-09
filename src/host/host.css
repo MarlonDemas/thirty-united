@@ -43,13 +43,27 @@ form button{width:100%;margin-top:12px}
 /* Dashboard */
 .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .bar .acts{display:flex;gap:8px}
-.counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.counts li{grid-column:span 2;padding:10px 12px;background:var(--ticket);border:1px solid var(--line)}
-.counts .n{display:block;font:500 30px/1.1 var(--pg-serif)}
-.counts .l{font-size:13px;color:var(--muted)}
-.counts .big{grid-column:span 4;border-color:var(--line-strong)}
+.hero{margin-top:18px;padding:18px 16px 16px;background:var(--ticket);border:1px solid var(--line-strong);outline:1px solid var(--line);outline-offset:3px}
+.hero .kicker{margin:0}
+.hero .big{font:500 96px/1 var(--pg-serif);letter-spacing:-.02em}
+.hero .cap{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.split{display:block;width:100%;height:10px;margin:16px 0 8px;border:1px solid var(--line-strong)}
+.split .y{fill:var(--success)}.split .m{fill:var(--warning);fill-opacity:.75}.split .n{fill:var(--danger);fill-opacity:.55}
+.legend{display:flex;gap:14px;margin:0;font-size:13px;color:var(--muted)}
+.legend b{margin-right:4px;font:500 18px/1 var(--pg-serif);color:var(--ink)}
+.hero .stale{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.table{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid var(--line-strong)}
+.table li{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.table .no{font:500 20px/1.1 var(--pg-serif);color:var(--label)}
+.table .guest{font-size:13px;color:var(--muted)}
+.table .pn{font-weight:600;overflow-wrap:anywhere}
+.table .tbd{font:italic 400 17px/1.3 var(--pg-serif);color:var(--muted)}
+.table li.empty{display:block;padding:14px}
+.copy{width:100%;margin-top:12px}
+.copied{margin:8px 0 0;min-height:1.45em;font-size:14px;color:var(--success)}
+.copied.bad{color:var(--danger)}
 .chips{display:flex;gap:8px;margin:12px 0}
-.chips button{flex:1;padding:0 8px}
+.chips button{flex:1;padding:0 4px;font-size:15px;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--solid);color:var(--on-solid);font-weight:600}
 .sortbtn{width:100%;margin-bottom:12px}
 ul.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
@@ -60,4 +74,6 @@ ul.list li{padding:12px 14px;background:var(--ticket);border:1px solid var(--lin
 .pill.yes{color:var(--success)}.pill.maybe{color:var(--warning)}.pill.no{color:var(--danger)}
 .meta{margin:4px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .empty{padding:14px;color:var(--muted);border:1px dashed var(--line)}
+/* Cormorant's default figures are old-style ("164" reads "I64"); the font shorthands above reset the property, hence !important. */
+main,main *{font-variant-numeric:lining-nums tabular-nums!important}
 @media (forced-colors:active){button,input,.pill{border:1px solid ButtonBorder}}

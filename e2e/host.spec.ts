@@ -89,10 +89,10 @@ test.describe("with the local host key", () => {
     await page.getByLabel("Host key").fill(HOST_KEY);
     await page.getByRole("button", { name: "Open dashboard" }).click();
 
-    const counts = page.getByRole("list", { name: "Headcount" });
-    await expect(counts).toBeVisible();
-    for (const label of ["Yes", "Maybe", "No", "Plus-ones", "Expected headcount"]) await expect(counts).toContainText(label);
-    for (const g of Object.values(guests)) await expect(page.getByText(`${g.first} ${g.surname}`)).toBeVisible();
+    const hero = page.getByRole("region", { name: "Headcount" });
+    await expect(hero).toBeVisible();
+    for (const label of ["Expected on the night", "Yes", "Maybe", "No", "plus-ones", "If every Maybe comes"]) await expect(hero).toContainText(label);
+    for (const g of Object.values(guests)) await expect(page.getByText(`${g.first} ${g.surname}`).first()).toBeVisible();
     await expect(page.getByText(`${decline.firstName} ${decline.surname}`)).toBeVisible();
     await expect(page.getByText("Self-reported and unverified")).toBeVisible();
 
@@ -115,16 +115,16 @@ test.describe("with the local host key", () => {
     await page.goto("/host/");
     await page.getByLabel("Host key").fill(HOST_KEY);
     await page.getByRole("button", { name: "Open dashboard" }).click();
-    const list = page.locator("ul.list").first();
+    const list = page.locator("ul.list").nth(1); // the full reply list; the first is "Still deciding"
     await expect(list).toContainText(guests.yes.surname);
 
-    await page.getByRole("button", { name: "Maybe", exact: true }).click();
+    await page.getByRole("button", { name: /^Maybe \d+$/ }).click();
     await expect(list).toContainText(guests.maybe.surname);
     await expect(list).not.toContainText(guests.yes.surname);
-    await page.getByRole("button", { name: "No", exact: true }).click();
+    await page.getByRole("button", { name: /^No \d+$/ }).click();
     await expect(list).toContainText(guests.no.surname);
     await expect(list).not.toContainText(guests.maybe.surname);
-    await page.getByRole("button", { name: "All", exact: true }).click();
+    await page.getByRole("button", { name: /^All \d+$/ }).click();
     await expect(list).toContainText(guests.yes.surname);
 
     await page.getByRole("button", { name: "Refresh" }).click();
@@ -134,5 +134,74 @@ test.describe("with the local host key", () => {
     await page.reload();
     await expect(page.getByLabel("Host key")).toBeVisible();
     await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(0);
+  });
+
+  test("hero, For the table, Still deciding, chip counts, Copy names and Lock", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "clipboard permissions are granted for chromium");
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/host/");
+    await page.getByLabel("Host key").fill(HOST_KEY);
+    const resp = page.waitForResponse((r) => r.url().endsWith("/api/action") && (r.request().postData() ?? "").includes("host:dashboard"));
+    await page.getByRole("button", { name: "Open dashboard" }).click();
+    const rows: { name: string; surname: string; attending: string; plusOne: boolean; plusOneName: string | null }[] = (await (await resp).json()).value.guests;
+
+    // Counted here from the rows the action returned, independently of the page.
+    const yes = rows.filter((g) => g.attending === "yes"), maybe = rows.filter((g) => g.attending === "maybe"), no = rows.filter((g) => g.attending === "no");
+    const yesPlus = yes.filter((g) => g.plusOne).length;
+    const expected = yes.length + yesPlus;
+    const ifMaybe = expected + maybe.length + maybe.filter((g) => g.plusOne).length;
+
+    const hero = page.getByRole("region", { name: "Headcount" });
+    await expect(hero.locator(".big")).toHaveText(String(expected));
+    await expect(hero.locator(".cap")).toContainText(`${yes.length} Yes + ${yesPlus} plus-ones`);
+    await expect(hero.locator(".split")).toHaveAttribute("aria-hidden", "true");
+    await expect(hero.locator(".legend")).toHaveText(`${yes.length}Yes${maybe.length}Maybe${no.length}No`);
+    await expect(hero).toContainText(`If every Maybe comes: ${ifMaybe}`);
+    await expect(page.getByText(/^Updated \d+ \w+, \d\d:\d\d SAST$/)).toBeVisible();
+
+    // For the table: one numbered line per seat, and the same number as the hero.
+    await expect(page.getByText(`Everyone saying Yes, with their plus-one. ${expected} seats.`)).toBeVisible();
+    await expect(page.locator("ol.table > li")).toHaveCount(expected);
+    await expect(page.locator("ol.table")).toContainText(`${guests.yes.first} ${guests.yes.surname}`);
+    await page.getByRole("button", { name: `Copy names (${expected})` }).click();
+    await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clip.split("\n")).toHaveLength(expected);
+    expect(clip.split("\n")[0]).toMatch(/^1\. \S/);
+    expect(clip).not.toContain("@");
+
+    // Still deciding: Maybe replies only.
+    await expect(page.getByRole("heading", { name: `Still deciding (${maybe.length})` })).toBeVisible();
+    const deciding = page.locator("ul.list").first();
+    await expect(deciding.locator("li")).toHaveCount(maybe.length);
+    await expect(deciding).toContainText(guests.maybe.surname);
+    await expect(deciding).not.toContainText(guests.yes.surname);
+    await expect(deciding).not.toContainText(guests.no.surname);
+    await expect(deciding.locator(".pill:not(.maybe)")).toHaveCount(0);
+    await expect(deciding.locator(".meta").first()).toContainText(/SAST · (today|\d+ days? ago)$/);
+
+    // Chips carry counts.
+    for (const [label, n] of [["All", rows.length], ["Yes", yes.length], ["Maybe", maybe.length], ["No", no.length]] as const)
+      await expect(page.getByRole("button", { name: `${label} ${n}`, exact: true })).toBeVisible();
+
+    // Refresh keeps everything and keeps the stamp; Lock removes every section.
+    await page.getByRole("button", { name: "Refresh" }).click();
+    await expect(page.getByRole("button", { name: "Refresh" })).toBeEnabled();
+    await expect(hero.locator(".big")).toHaveText(String(expected));
+    await page.getByRole("button", { name: "Lock" }).click();
+    await expect(page.getByLabel("Host key")).toBeVisible();
+    for (const sel of [".hero", "ol.table", "button.copy", ".chips", ".split", ".copied"]) await expect(page.locator(sel)).toHaveCount(0);
+    for (const text of ["For the table", "Still deciding", "Expected on the night", "Updated", guests.yes.surname, guests.maybe.surname]) await expect(page.getByText(text)).toHaveCount(0);
+    const html = await page.evaluate(() => document.body.innerHTML);
+    for (const g of Object.values(guests)) expect(html).not.toContain(g.surname);
+  });
+
+  test("Copy names says so when the clipboard is unavailable", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+    await page.goto("/host/");
+    await page.getByLabel("Host key").fill(HOST_KEY);
+    await page.getByRole("button", { name: "Open dashboard" }).click();
+    await page.getByRole("button", { name: /^Copy names \(\d+\)$/ }).click();
+    await expect(page.getByText("Couldn't copy")).toBeVisible();
   });
 });
