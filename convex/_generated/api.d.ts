@@ -12,6 +12,7 @@ import type * as admin from "../admin.js";
 import type * as challenges from "../challenges.js";
 import type * as crons from "../crons.js";
 import type * as declines from "../declines.js";
+import type * as host from "../host.js";
 import type * as lib_declineValidation from "../lib/declineValidation.js";
 import type * as lib_inviteGate from "../lib/inviteGate.js";
 import type * as lib_limits from "../lib/limits.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   challenges: typeof challenges;
   crons: typeof crons;
   declines: typeof declines;
+  host: typeof host;
   "lib/declineValidation": typeof lib_declineValidation;
   "lib/inviteGate": typeof lib_inviteGate;
   "lib/limits": typeof lib_limits;
