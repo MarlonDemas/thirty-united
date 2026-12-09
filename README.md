@@ -1,6 +1,6 @@
 # Thirty United
 
-The invite-only RSVP for Makes's 30th: Monday 21 December 2026, venue to be announced. Guests open a gift box, the invitation grows out of it as a matchday programme (light or dark, from the device setting), and they reply on the ticket at the end, then confirm with a code sent by email. Vanilla JS, no framework. The earlier three.js stadium game and the React front end are in git history for [rollback](#rollback).
+The invite-only RSVP for Makes's 30th: Monday 21 December 2026, at Corner Deck, Brackenfell, kick-off 17:30. Guests open a gift box, the invitation grows out of it as a matchday programme (light or dark, from the device setting), and they reply on the ticket at the end, then confirm with a code sent by email. Vanilla JS, no framework. The earlier three.js stadium game and the React front end are in git history for [rollback](#rollback).
 
 Backend: [Convex](convex/), called from the browser with `ConvexHttpClient` (`src/matchday/submit.js`). Hosting: Netlify.
 

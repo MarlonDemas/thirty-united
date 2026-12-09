@@ -26,6 +26,7 @@ export const guestFields = {
     funFact: v.optional(v.string()),
     howKnowMakes: v.optional(v.string()),
     noticeVersion: v.optional(v.string()), // privacy notice version the guest saw
+    // No longer asked or written (the details are on the page now); kept optional so rows saved earlier stay schema-valid.
     inviteChannel: v.optional(inviteChannelValidator),
     whatsapp: v.optional(v.string()),
     ticketNo: v.number(),

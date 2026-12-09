@@ -16,7 +16,6 @@ const yes = {
   attending: "yes" as const,
   sport: "football" as const,
   team: "Arsenal",
-  inviteChannel: "email" as const,
 };
 
 type T = ReturnType<typeof newTest>;
@@ -83,10 +82,10 @@ describe("code lifecycle (request then verify)", () => {
 });
 
 describe("updates by the same email", () => {
-  it("Yes -> No keeps ticketNo, drops sport/team/channel, keeps one row", async () => {
+  it("Yes -> No keeps ticketNo, drops sport/team, keeps one row", async () => {
     const t = newTest();
     await request(t, "111111");
-    const first = await verify(t, "111111", { ...yes, funFact: "hi", plusOne: true });
+    const first = await verify(t, "111111", { ...yes, plusOne: true });
     expect(first).toMatchObject({ status: "saved", ticketNo: 1 });
 
     vi.advanceTimersByTime(MIN + 1000);
@@ -101,7 +100,7 @@ describe("updates by the same email", () => {
     const rows = await guests(t);
     expect(rows).toHaveLength(1);
     expect(rows[0].attending).toBe("no");
-    for (const k of ["sport", "team", "inviteChannel", "funFact", "plusOne", "whatsapp"] as const) {
+    for (const k of ["sport", "team", "plusOne"] as const) {
       expect(rows[0][k]).toBeUndefined();
     }
   });
@@ -119,7 +118,7 @@ describe("updates by the same email", () => {
 });
 
 describe("'no' path", () => {
-  it("sport/team/channel sent with 'no' are ignored, not stored", async () => {
+  it("sport/team sent with 'no' are ignored, not stored", async () => {
     const t = newTest();
     await request(t, "111111");
     const res = await verify(t, "111111", { ...yes, attending: "no" });
@@ -127,10 +126,9 @@ describe("'no' path", () => {
     const [g] = await guests(t);
     expect(g.sport).toBeUndefined();
     expect(g.team).toBeUndefined();
-    expect(g.inviteChannel).toBeUndefined();
   });
 
-  it("'no' needs no sport/team/channel at all", async () => {
+  it("'no' needs no sport/team at all", async () => {
     const t = newTest();
     await request(t, "111111");
     const res = await verify(t, "111111", { firstName: "Bo", surname: "Li", attending: "no" });

@@ -29,7 +29,7 @@ describe("footBlock: the fixture line and the credits on a panel scrim at the fo
     expect(TYPE.fixture).toEqual({ size: 44, tracking: 0.06, color: INK.text })
     expect(TYPE.credit).toMatchObject({ size: 32, color: INK.moonlight })
     expect(TYPE.ai).toEqual({ size: 24, tracking: 0.06, color: INK.moonlight })
-    expect(FIXTURE_LINE).toBe("MON 21 DEC 2026 · VENUE TBA")
+    expect(FIXTURE_LINE).toBe("MON 21 DEC 2026 · CORNER DECK")
     expect(AI_CREDIT).toBe("POSTER ART MADE WITH AI")
   })
 

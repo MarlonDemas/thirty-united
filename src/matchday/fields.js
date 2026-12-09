@@ -1,9 +1,9 @@
 // matchday-rsvp: the RSVP questions, the one place that knows the payload. Three-free (imports config.js and the repo's pure rsvp helpers only).
 // Mirrors convex/lib/validation.ts (limits, conditionals, "no" keeps names only); the server stays authoritative. Values are kept flat by key:
-//   firstName, surname, preferredName, attending ('yes'|'maybe'|'no', the last only from the fast lane), repliedBefore ('yes'|'no', a decline only), reason (a name-only decline), email, sport, otherSport, team, inviteChannel, whatsapp, plusOne ('yes'|'no'), plusOneName.
+//   firstName, surname, preferredName, attending ('yes'|'maybe'|'no', the last only from the fast lane), repliedBefore ('yes'|'no', a decline only), reason (a name-only decline), email, sport, otherSport, team, plusOne ('yes'|'no'), plusOneName.
 // A field is asked at one station (GROUPS) and again, all together, in the fast lane. choice fields are radiogroups; options are { value, label }.
 import { clean, NOTICE_VERSION } from './config.js';
-import { LIMITS, isValidEmail, normalizeEmail, normalizeWhatsapp } from '../lib/schemas/rsvp.ts';
+import { LIMITS, isValidEmail, normalizeEmail } from '../lib/schemas/rsvp.ts';
 
 const ok = (value) => ({ ok: true, value });
 const bad = (error) => ({ ok: false, error });
@@ -52,26 +52,21 @@ export const FIELD = {
     validate(v) { v = text(v); if (!v) return bad('Say which sport.'); return v.length > LIMITS.otherSport ? bad(`Keep this under ${LIMITS.otherSport} characters.`) : ok(v); } },
   team: { key: 'team', label: 'Your team', help: 'Not a fan? Write Neutral.', type: 'text', inputmode: 'text', maxlength: LIMITS.team, placeholder: 'e.g. Neutral',
     validate(v) { v = text(v); if (!v) return bad('Add your team. Neutral is fine.'); return v.length > LIMITS.team ? bad(`Keep this under ${LIMITS.team} characters.`) : ok(v); } },
-  inviteChannel: { key: 'inviteChannel', label: 'Where should I send the details?', type: 'choice', options: [{ value: 'email', label: 'Email' }, { value: 'whatsapp', label: 'WhatsApp' }], init: 'email',
-    validate(v) { return v === 'email' || v === 'whatsapp' ? ok(v) : bad('Pick Email or WhatsApp.'); } },
-  whatsapp: { key: 'whatsapp', label: 'WhatsApp number', type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: LIMITS.whatsapp, placeholder: '082 123 4567', showIf: (v) => v.inviteChannel === 'whatsapp',
-    validate(v) { v = text(v, { joiners: false }); if (!v) return bad('Add your WhatsApp number.'); if (v.length > LIMITS.whatsapp) return bad(`Keep this under ${LIMITS.whatsapp} characters.`); return normalizeWhatsapp(v) ? ok(v) : bad('Use a number like 082 123 4567 or +27 82 123 4567.'); } },
   plusOne: { key: 'plusOne', label: 'Bringing someone?', type: 'choice', options: [{ value: 'no', label: 'Just me' }, { value: 'yes', label: 'Plus one' }], init: 'no',
     validate(v) { return v === 'yes' || v === 'no' ? ok(v) : bad('Pick Just me or Plus one.'); } },
   plusOneName: { key: 'plusOneName', label: 'Their name (optional)', type: 'text', inputmode: 'text', maxlength: LIMITS.name, placeholder: 'e.g. Sam Morgan', showIf: (v) => v.plusOne === 'yes',
     validate(v) { v = text(v); return v.length > LIMITS.name ? bad(`Keep this under ${LIMITS.name} characters.`) : ok(v); } },
 };
 
-// What each station asks (keys in FIELD). Station ids as in stations.js ('1:home', '1:away', '2'..'4').
+// What each station asks (keys in FIELD). Station ids as in stations.js ('1:home', '1:away', '2'..'3').
 export const GROUPS = {
   '1:home': ['firstName', 'surname', 'preferredName', 'attending'],
   '1:away': ['repliedBefore', 'firstName', 'surname', 'email', 'reason'],
   2: ['email', 'sport', 'otherSport', 'team'],
-  3: ['inviteChannel', 'whatsapp'],
-  4: ['plusOne', 'plusOneName'],
+  3: ['plusOne', 'plusOneName'],
 };
 // Fast lane: every field, in the order a guest reads them. Stranger fields appear only when their answer asks for them.
-export const FAST_KEYS = ['attendingFast', 'repliedBefore', 'firstName', 'surname', 'preferredName', 'email', 'reason', 'inviteChannel', 'whatsapp', 'sport', 'otherSport', 'team', 'plusOne', 'plusOneName'];
+export const FAST_KEYS = ['attendingFast', 'repliedBefore', 'firstName', 'surname', 'preferredName', 'email', 'reason', 'sport', 'otherSport', 'team', 'plusOne', 'plusOneName'];
 const DECLINE_ONLY = new Set(['repliedBefore', 'reason']);
 const NO_KEYS = new Set(['attendingFast', 'repliedBefore', 'firstName', 'surname', 'email', 'reason']);
 // The fast lane shows only the first question until it is answered, then everything that answer needs. A decline asks "Have you replied before?" first: Yes
@@ -106,7 +101,7 @@ function validateKeys(keys, values, side) {
 export function buildPayload(side, values) {
   const attending = side === 'away' ? 'no' : values.attending === 'maybe' ? 'maybe' : 'yes';
   const all = { ...values, attending };
-  const r = validateKeys(attending === 'no' ? ['firstName', 'surname', 'email'] : ['firstName', 'surname', 'preferredName', 'email', 'sport', 'otherSport', 'team', 'inviteChannel', 'whatsapp', 'plusOne', 'plusOneName'], all);
+  const r = validateKeys(attending === 'no' ? ['firstName', 'surname', 'email'] : ['firstName', 'surname', 'preferredName', 'email', 'sport', 'otherSport', 'team', 'plusOne', 'plusOneName'], all);
   if (!r.ok) throw new Error('invalid answers');
   const v = r.values, payload = { firstName: v.firstName, surname: v.surname, attending, noticeVersion: NOTICE_VERSION };
   if (attending !== 'no') {
@@ -115,8 +110,6 @@ export function buildPayload(side, values) {
     if (payload.plusOne && v.plusOneName) payload.plusOneName = v.plusOneName;
     payload.sport = v.sport; payload.team = v.team;
     if (v.sport === 'other') payload.otherSport = v.otherSport;
-    payload.inviteChannel = v.inviteChannel;
-    if (v.inviteChannel === 'whatsapp') payload.whatsapp = v.whatsapp;
   }
   return { email: v.email, payload };
 }

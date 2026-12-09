@@ -18,7 +18,7 @@ const { confirmCard, fastLaneForm } = await import('./ui.js')
 // @ts-expect-error plain JS module
 const { codeCard } = await import('./codecard.js')
 // @ts-expect-error plain JS module
-const { createInvite } = await import('./invite.js')
+const { createInvite, KICK_OFF_MS } = await import('./invite.js')
 // @ts-expect-error plain JS module
 const { EVENT } = await import('./config.js')
 
@@ -337,5 +337,12 @@ describe('codeCard redRoom cells', () => {
     const { root } = mk(false)
     expect(cells(root)).toBeNull()
     expect(root.querySelector('[aria-hidden="true"]')).toBeNull()
+  })
+})
+
+// ---- countdown target ------------------------------------------------------------------------------------------------------
+describe('countdown', () => {
+  it('should_target_17_30_sast_as_an_absolute_instant', () => {
+    expect(new Date(KICK_OFF_MS).toISOString()).toBe('2026-12-21T15:30:00.000Z')
   })
 })

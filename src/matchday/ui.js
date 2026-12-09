@@ -106,7 +106,7 @@ export function privacyNotice({ capped = true, side = 'home' } = {}) {
   // The wording follows the side: a decline only gives a name and email (or, name-only, a name and an optional reason), so it never claims the rest. setSide(s) swaps it
   // when the guest changes an answer: side is 'home', 'away' (name and email) or 'decline' (name-only, fields.js noticeSide).
   // lead + ' ' + rest is the one notice sentence (NOTICE_VERSION covers it), split so the lead can be the summary; only the lead depends on the side.
-  const WHAT = { decline: 'your first name, surname and, if you give one, a short reason only', away: 'your name and email only', home: 'your name, shirt name (if you give one), email, sport, team, how you want the details sent (and your WhatsApp number if you pick WhatsApp), and whether you bring a plus-one (and their name if you give it) only' };
+  const WHAT = { decline: 'your first name, surname and, if you give one, a short reason only', away: 'your name and email only', home: 'your name, shirt name (if you give one), email, sport, team, and whether you bring a plus-one (and their name if you give it) only' };
   const lead = (s) => `${val('responsibleParty')} uses ${WHAT[s] ?? WHAT.home} to manage RSVPs for this event${s === 'home' || !WHAT[s] ? ' and send you event details' : ''}.`;
   const rest = () => `Replying is optional. I delete your details ${val('retention')}. You can ask to see, correct or delete them at ${val('contact')}.`;
   const t1 = document.createTextNode(lead(side)), t2 = document.createTextNode(rest()), setSide = (s) => { t1.data = lead(s); t2.data = rest(); };
@@ -128,9 +128,9 @@ export function confirmCard(r, { id = 'd-h', level = 'h2', redRoom = false } = {
   const heading = no ? `${back && !r.nameOnly ? 'Updated' : 'Noted'}, ${who}` : back ? `Welcome back, ${who}` : maybe ? `Pencilled in, ${who}` : `You're in, ${who}`;
   const body = r.nameOnly ? "You'll be missed. If plans change, open your invite link again."   // a name-only decline gave no email: never point at one
     : no ? 'You are down as not coming. Use the same email to change your answer.'
-    : back ? `Your answer is updated and seat ${seatNo(r.ticketNo)} is kept. I'll send the venue and details closer to the day.`
-    : maybe ? `Seat ${seatNo(r.ticketNo)} is held while you decide. Use the same email to change your answer. I'll send the venue and details closer to the day.`
-    : `I'll send the venue and details closer to the day.`;
+    : back ? `Your answer is updated and seat ${seatNo(r.ticketNo)} is kept. See you at ${EVENT.venue}, at ${EVENT.kickOff}.`
+    : maybe ? `Seat ${seatNo(r.ticketNo)} is held while you decide. Use the same email to change your answer. See you at ${EVENT.venue}, at ${EVENT.kickOff}.`
+    : `See you at ${EVENT.venue}, at ${EVENT.kickOff}.`;
   return [h('p', { class: 'kicker', text: kicker }), h(level, { id, class: 'display', tabindex: '-1', text: heading }), h('p', { text: body }), no ? null : h('p', { class: 'dress', text: EVENT.dressCode }),
     no ? null : h('p', { class: 'seat', text: `Seat ${seatNo(r.ticketNo)} · Shirt ${r.ticketNo}` }), no ? null : keepsakeRow(r), h('p', { class: 'sign', text: 'Makes' })].filter(Boolean);
 }
@@ -191,7 +191,7 @@ export function fastLaneForm({ onSend, capped = true, init = {}, errors = null, 
 }
 
 // The reply page's group markers (numeral + name), shown ahead of the first field of each group that has a field showing. A decline (attending "no") shows none, as in the draft.
-const REPLY_GROUPS = [['I', 'The player', ['firstName', 'surname', 'preferredName']], ['II', 'Contact', ['email', 'inviteChannel', 'whatsapp']], ['III', 'The supporter', ['sport', 'otherSport', 'team']], ['IV', 'Matchday', ['plusOne', 'plusOneName']]];
+const REPLY_GROUPS = [['I', 'The player', ['firstName', 'surname', 'preferredName']], ['II', 'Contact', ['email']], ['III', 'The supporter', ['sport', 'otherSport', 'team']], ['IV', 'Matchday', ['plusOne', 'plusOneName']]];
 // redRoom only, on a fast-lane form that is already built: the privacy notice moves to sit under the first question (hidden until it is answered, as in the draft), the group markers go in, and a trailing
 // "(optional)" in a label is set small. Nothing changes which fields show, their order, ids, or any label's text.
 function replyLayout(f, notice) {

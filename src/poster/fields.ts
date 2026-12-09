@@ -4,7 +4,7 @@ import { nameKey, shirtName, shirtNumber, surnameKeys } from "@/world/shirt"
 
 /**
  * Everything the saved poster may show, and nothing else. The compositor takes only this, so a surname, email,
- * WhatsApp number, fun fact, team, sport or invite key cannot reach the image: they are never copied in here.
+ * fun fact, team, sport or invite key cannot reach the image: they are never copied in here.
  */
 export type PosterFields = {
   /** Yes is the solid "SIGNED" stamp, Maybe the outlined "PENCILLED IN". A No gets no poster. */

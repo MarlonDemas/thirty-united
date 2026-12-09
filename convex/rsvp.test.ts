@@ -13,7 +13,6 @@ const yesPayload = {
   attending: "yes" as const,
   sport: "football" as const,
   team: "Arsenal",
-  inviteChannel: "email" as const,
 };
 
 type T = ReturnType<typeof newTest>;
@@ -205,7 +204,7 @@ describe("rsvp.consumeAndUpsert", () => {
     vi.advanceTimersByTime(5 * MIN);
     await seedChallenge(t);
     const res = await submit(t, {
-      payload: { ...yesPayload, attending: "maybe", team: "Spurs", funFact: "hi" },
+      payload: { ...yesPayload, attending: "maybe", team: "Spurs" },
     });
     expect(res).toEqual({
       status: "updated",
@@ -222,7 +221,6 @@ describe("rsvp.consumeAndUpsert", () => {
       createdAt: created,
       updatedAt: Date.now(),
       team: "Spurs",
-      funFact: "hi",
     });
     // a new guest after an update still gets the next number
     await seedChallenge(t, { email: "b@x.com" });
@@ -233,12 +231,10 @@ describe("rsvp.consumeAndUpsert", () => {
   it("update replaces the row so stale fields are removed", async () => {
     const t = newTest();
     await seedChallenge(t);
-    await submit(t, { payload: { ...yesPayload, funFact: "old", plusOne: true, plusOneName: "Bob" } });
+    await submit(t, { payload: { ...yesPayload, plusOne: true, plusOneName: "Bob" } });
     await seedChallenge(t);
     await submit(t, { payload: { ...yesPayload } });
     const g = (await t.run((ctx) => ctx.db.query("guests").collect()))[0];
-    // funFact / howKnowMakes are deliberately preserved on yes/maybe (see rsvpNotice.test.ts).
-    expect(g.funFact).toBe("old");
     expect(g.plusOne).toBeUndefined();
     expect(g.plusOneName).toBeUndefined();
   });
@@ -252,8 +248,7 @@ describe("rsvp.consumeAndUpsert", () => {
         attending: "no",
         preferredName: "Ad",
         plusOne: true,
-        funFact: "x",
-        whatsapp: "garbage",
+        team: "x",
       },
     });
     expect(res).toEqual({ status: "saved", ticketNo: 1, firstName: "Ada", surname: "Lovelace", attending: "no" });
@@ -273,6 +268,16 @@ describe("rsvp.consumeAndUpsert", () => {
     );
   });
 
+  it("rejects the retired inviteChannel, whatsapp, funFact and howKnowMakes keys (strict payload validator)", async () => {
+    const t = newTest();
+    await seedChallenge(t);
+    await expect(submit(t, { payload: { ...yesPayload, inviteChannel: "email" } })).rejects.toThrow();
+    await expect(submit(t, { payload: { ...yesPayload, whatsapp: "+27821234567" } })).rejects.toThrow();
+    await expect(submit(t, { payload: { ...yesPayload, funFact: "hi" } })).rejects.toThrow();
+    await expect(submit(t, { payload: { ...yesPayload, howKnowMakes: "Uni" } })).rejects.toThrow();
+    expect(await t.run((ctx) => ctx.db.query("guests").collect())).toHaveLength(0);
+  });
+
   it("invalid payload returns errors and does not burn the code", async () => {
     const t = newTest();
     await seedChallenge(t);
@@ -283,7 +288,6 @@ describe("rsvp.consumeAndUpsert", () => {
     if (bad.status === "invalid_payload") {
       expect(bad.errors).toHaveProperty("sport");
       expect(bad.errors).toHaveProperty("team");
-      expect(bad.errors).toHaveProperty("inviteChannel");
     }
     const ch = await t.run((ctx) => ctx.db.query("challenges").collect());
     expect(ch[0]).toMatchObject({ consumed: false, attempts: 0 });

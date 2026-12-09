@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { FIELD_MESSAGES, LIMITS, isValidEmail, max, normalizeWhatsapp } from "@/lib/schemas/rsvp"
+import { FIELD_MESSAGES, LIMITS, isValidEmail, max } from "@/lib/schemas/rsvp"
 
 // Skip zod 4's Function("") JIT probe: it trips the CSP (no 'unsafe-eval'). Set here, where zod first loads (the
 // details view chunk), before any schema is built or parsed.
@@ -18,10 +18,6 @@ export const rsvpFormSchema = z
     sport: z.enum(["football", "other"]).optional(),
     team: z.string(),
     otherSport: z.string(),
-    funFact: z.string(),
-    howKnowMakes: z.string(),
-    inviteChannel: z.enum(["email", "whatsapp"]).optional(),
-    whatsapp: z.string(),
   })
   .superRefine((v, ctx) => {
     const fail = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message })
@@ -57,20 +53,5 @@ export const rsvpFormSchema = z
       if (!otherSport) fail("otherSport", FIELD_MESSAGES.otherSport)
     } else if (otherSport) {
       fail("otherSport", FIELD_MESSAGES.otherSportOnly)
-    }
-
-    optional("funFact", v.funFact, LIMITS.longText)
-    optional("howKnowMakes", v.howKnowMakes, LIMITS.longText)
-
-    if (!v.inviteChannel) fail("inviteChannel", FIELD_MESSAGES.inviteChannel)
-    const rawWhatsapp = v.whatsapp.trim()
-    if (v.inviteChannel === "whatsapp") {
-      if (!rawWhatsapp) fail("whatsapp", FIELD_MESSAGES.whatsapp)
-      else if (rawWhatsapp.length > LIMITS.whatsapp) fail("whatsapp", max(LIMITS.whatsapp))
-      else if (normalizeWhatsapp(rawWhatsapp) === null) {
-        fail("whatsapp", FIELD_MESSAGES.whatsappFormat)
-      }
-    } else if (rawWhatsapp) {
-      fail("whatsapp", FIELD_MESSAGES.whatsappOnly)
     }
   })

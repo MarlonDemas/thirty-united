@@ -25,7 +25,7 @@ Generated from the `.specno-design/` contract (Direction D, "Matchday: The Signi
 
 ## 2. Project Context
 
-A one-page save-the-date and RSVP for Marlon "Makes" Demas's 30th birthday, Monday 21 December 2026, venue to be announced. A guest opens Makes's own matchday poster, alive in depth layers, and moves through it: they tear the lanyard pass open, answer Yes, Maybe or No, give their details while their name is lettered onto a shirt, verify their email with a six-digit code, and end on Makes holding up their shirt as his new signing, with a poster they can save. Re-verifying the same email updates the answer.
+A one-page save-the-date and RSVP for Marlon "Makes" Demas's 30th birthday, Monday 21 December 2026, at Corner Deck, Brackenfell. A guest opens Makes's own matchday poster, alive in depth layers, and moves through it: they tear the lanyard pass open, answer Yes, Maybe or No, give their details while their name is lettered onto a shirt, verify their email with a six-digit code, and end on Makes holding up their shirt as his new signing, with a poster they can save. Re-verifying the same email updates the answer.
 
 **Primary persona:** friends and family, mostly South African, aged about 20 to 70, many on low-end Android in WhatsApp's in-app browser, many not football fans and some not comfortable with forms. **Primary use case:** RSVP in under a minute from a WhatsApp or email link, one-handed, in portrait. Desktop shows the poster as a 9:16 frame with the panel beside it. Each guest visits once or twice. The page is `noindex` and lives for a few weeks.
 
@@ -38,7 +38,7 @@ A one-page save-the-date and RSVP for Marlon "Makes" Demas's 30th birthday, Mond
 **Do:**
 - Keep control labels short and literal: "Tear open", "Continue", "Send my code", "Save your poster", "Share".
 - Say what to do in errors: "That code didn't match. 3 tries left".
-- Write dates as "Monday 21 December 2026 · Venue TBA" on the panel, "MON 21 DEC 2026 · VENUE TBA" on the poster, "21 DEC 2026" on the stamp. No kick-off time until there is one.
+- Write dates as "Monday 21 December 2026 · Corner Deck, Brackenfell" on the panel, "MON 21 DEC 2026 · CORNER DECK" on the poster, "21 DEC 2026" on the stamp. Kick-off is 17:30 SAST.
 - Use words only where no icon, type, colour, position or motion can carry the meaning.
 
 **Don't:**
@@ -50,7 +50,7 @@ There is no logo: Makes's poster is the mark. The draft lines ("You've been call
 
 **Signature:** the invite is Makes's own living matchday poster, where every answer switches on a bank of floodlights until he holds up your shirt, with your name and number, as his new signing. (Pixel's wording, accepted by the owner through "defaults"; he did not write it.)
 
-**Imagery:** a cinematic, photo-real night poster (a generated image that reads as a film still; owner decision 2026-10-15) behind every beat, never a found photograph, HDRI or video. Paste-ready style locks are in `.specno-design/direction.md`, Plate style. One cold moonlight from the upper right and one hot colour, red. Makes is the hero of every frame, smiling, in three poses. **He consented to his likeness on every shared poster ("likeness yes", 2026-10-15); his photo has arrived and the first G1 attempt (2026-10-15) is in review, not approved (it needs a file of at least 1080 x 1920 and a lights-off edit).** Guests appear only as a shirt with their preferred (or first) name and their number (`ticketNo`). The poster never carries a surname, email, WhatsApp number or fun fact, and a No gets no poster.
+**Imagery:** a cinematic, photo-real night poster (a generated image that reads as a film still; owner decision 2026-10-15) behind every beat, never a found photograph, HDRI or video. Paste-ready style locks are in `.specno-design/direction.md`, Plate style. One cold moonlight from the upper right and one hot colour, red. Makes is the hero of every frame, smiling, in three poses. **He consented to his likeness on every shared poster ("likeness yes", 2026-10-15); his photo has arrived and the first G1 attempt (2026-10-15) is in review, not approved (it needs a file of at least 1080 x 1920 and a lights-off edit).** Guests appear only as a shirt with their preferred (or first) name and their number (`ticketNo`). The poster never carries a surname, email or fun fact, and a No gets no poster.
 
 **Direction (hard constraints):** Direction D is chosen. B "Terrace Ticket" (letterpress ink bleed, deckled edge, off-register stamp, one question per screen) and C "Scoreboard Broadcast" (solid ink strips, scrolling ticker, wipes, shirt-number form rows, scoreboard digits), rejected on 2026-10-14, still bind. The 2026-10-15 candidates A "Tabletop Ground", B "The Walk-Out" and C "Lights On" are recorded as considered, not chosen.
 
@@ -183,7 +183,7 @@ Hierarchy: the poster > the panel (one surface) > field groups (top rule only) >
 - **Defaults:** stroke 1.5px, 20px inline and 24px on tiles and buttons, `text` colour, `moonlight` for helper lines; `status-*` only in status lines
 - **Where:** the UI layer only (panel and chips). The scene draws its own marks (lamps, stamp); the one lucide glyph in the scene is `pencil` on the Maybe stamp
 - **Accessibility:** decorative icons carry `aria-hidden="true"`; an icon-only control gets an accessible name
-- **Aliases:** tear = `scissors`, Yes = `check`, Maybe = `circle-help`, No = `x`, continue = `arrow-right`, venue TBA = `map-pin` (dashed), plus-one = `user-plus`, email = `mail`, WhatsApp = `message-circle`, code sent = `mail-check`, cooldown = `timer`, error = `circle-alert`, No end = `heart-handshake`, service down = `cloud-off`, change answer = `pencil`, Sound = `volume-x` / `volume-2`, Still = `pause`, Save your poster = `image-down`, Share = `share-2`, close the viewer = `x`
+- **Aliases:** tear = `scissors`, Yes = `check`, Maybe = `circle-help`, No = `x`, continue = `arrow-right`, venue TBA = `map-pin` (dashed), plus-one = `user-plus`, email = `mail`, code sent = `mail-check`, cooldown = `timer`, error = `circle-alert`, No end = `heart-handshake`, service down = `cloud-off`, change answer = `pencil`, Sound = `volume-x` / `volume-2`, Still = `pause`, Save your poster = `image-down`, Share = `share-2`, close the viewer = `x`
 - Football has no glyph; it is a text label. No emoji as icons.
 
 ## 9. Motion & Animation
@@ -244,7 +244,7 @@ Code is the source of truth for components that exist; `.specno-design/component
 
 ### Inputs
 - **TextField**, **TextAreaField**, **OptionalTag** (`fields.tsx`): label above, muted "optional" tag, error tied by `aria-describedby`.
-- **RadioGroup** (`ui/radio-group.tsx`): attendance as three equal 56px tiles in a row on `panel-raised`; sport and channel.
+- **RadioGroup** (`ui/radio-group.tsx`): attendance as three equal 56px tiles in a row on `panel-raised`; sport.
 - **Checkbox** (`ui/checkbox.tsx`): plus-one, square, `user-plus`.
 - **Native select:** "How do you know Makes?" (`DetailsView.tsx`).
 - **InputOTP** (`ui/input-otp.tsx`): one real input (`autocomplete="one-time-code"`, numeric) with six cells; the scene's six lamps mirror the digits, never as numerals.
@@ -318,3 +318,4 @@ The paper `Ticket` and `HeaderTicket` as page objects, the `Stub` ruled table, t
 - **2026-10-15 (real plates in the app: chips, title, signing shot, moon)**: owner decisions: Sound and Still become icon-only, stacked chips (option B), the title returns to about 80% of the poster width (superseded the same day: see the next entry), the signed beats use a two-stage shot (wide with all four banks on screen, then push in), the moon gets a halo and surface texture, the Chapter 1 to Chapter 2 push-in is 1.03 to 1.12, and the Android device test is deferred (real-device check required in phase 8, before merging to main). See `.specno-design/feedback.md`.
 - **2026-10-15 (as built: title width and layering)**: owner "defaults": the title is accepted at about 58% of the poster width, left-set, because it has to clear the chip column in every shot (this supersedes the 80% above); on the WebGL cover the title draws in front of the lanyard cord. The chips are named "Sound off" / "Sound on" (no `aria-pressed`) and "Still" (`aria-pressed`). The `chip` text style is retired. See `.specno-design/feedback.md`.
 - **2026-11-18 (invitation and reply pages: 2a, The Red Room)**: the owner picked 2a, The Red Room from his own design round and approved a final draft. It replaces L2 "Ivory and crimson" (2026-11-16) on the invitation and reply pages and overturns "no gold", "no shadow" and "no texture" for those pages only; the game keeps Direction D. Sections 3, 4, 5, 7, 9, 10 and 12 changed. Contract: `.specno-design/tokens.md`, `brand.md`, `components.md`, `feedback.md`. `.agents/specno-design.json` was not regenerated.
+- **2026-12-09 (venue and time confirmed)**: dinner at Corner Deck, Brackenfell, kick-off 17:30 SAST, then cake in Northpine. The "Venue TBA" and "To be confirmed" copy is replaced everywhere, and the countdown now targets 17:30 SAST as one absolute instant.

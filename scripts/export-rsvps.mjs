@@ -14,10 +14,6 @@ const COLUMNS = [
   "sport",
   "team",
   "otherSport",
-  "funFact",
-  "howKnowMakes",
-  "inviteChannel",
-  "whatsapp",
   "createdAt",
   "updatedAt",
 ];

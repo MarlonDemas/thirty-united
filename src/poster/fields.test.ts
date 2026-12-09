@@ -23,10 +23,6 @@ const payload = (over: Partial<RsvpPayload> = {}): RsvpPayload => ({
   plusOneName: "Lerato Mokoena",
   sport: "football",
   team: "Orlando Pirates",
-  funFact: "Ran the Comrades twice",
-  howKnowMakes: "University",
-  inviteChannel: "whatsapp",
-  whatsapp: "+27 82 555 0199",
   ...over,
 })
 
@@ -40,13 +36,13 @@ describe("posterFieldsFor: only what the brief allows reaches the poster", () =>
     expect(f).toEqual({ attending: "yes", name: "THANDI", number: "17", plusOne: "+ LERATO" })
   })
 
-  it("never carries a surname, email, WhatsApp number, fun fact, team, sport or invite key", () => {
+  it("never carries a surname, email, fun fact, team, sport or invite key", () => {
     // The email and the invite key travel separately in the page; smuggled onto the inputs here, they still never
     // reach the fields, because each field is picked by name.
     const smuggled = { ...payload(), email: EMAIL, inviteKey: KEY, k: KEY } as RsvpPayload
     const result = { ...saved(), email: EMAIL, inviteKey: KEY } as SavedResult
     const text = JSON.stringify(posterFieldsFor(result, smuggled)).toLowerCase()
-    for (const leak of ["nkosi", "mokoena", EMAIL, "@", "+27", "555", "comrades", "pirates", "football", "university", "whatsapp", KEY.toLowerCase()])
+    for (const leak of ["nkosi", "mokoena", EMAIL, "@", "+27", "555", "comrades", "pirates", "football", "university", KEY.toLowerCase()])
       expect(text).not.toContain(leak)
   })
 

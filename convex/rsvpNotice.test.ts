@@ -13,7 +13,6 @@ const yes = {
   attending: "yes" as const,
   sport: "football" as const,
   team: "Arsenal",
-  inviteChannel: "email" as const,
 };
 
 type T = ReturnType<typeof newTest>;
@@ -149,38 +148,24 @@ describe("unknown payload keys", () => {
   });
 });
 
-describe("update preservation", () => {
-  const full = { ...yes, funFact: "I juggle", howKnowMakes: "Uni", plusOne: true, plusOneName: "Bob" };
-
-  it("keeps funFact/howKnowMakes when a yes reply omits them; plus-one and sport still clear", async () => {
+describe("update replacement", () => {
+  it("a yes reply replaces the row: plus-one clears, sport updates", async () => {
     const t = newTest();
-    await submit(t, full);
+    await submit(t, { ...yes, plusOne: true, plusOneName: "Bob" });
     const res = await submit(t, { ...yes, sport: "other", otherSport: "Padel", plusOne: false });
     expect(res.status).toBe("updated");
     const g = await guest(t);
-    expect(g).toMatchObject({ funFact: "I juggle", howKnowMakes: "Uni", sport: "other", otherSport: "Padel" });
+    expect(g).toMatchObject({ sport: "other", otherSport: "Padel" });
     expect(g?.plusOneName).toBeUndefined();
     expect(g?.plusOne).toBe(false);
   });
 
-  it("keeps them on maybe, and a new value overrides", async () => {
+  it("a no reply clears plus-one, and a later yes does not resurrect it", async () => {
     const t = newTest();
-    await submit(t, full);
-    await submit(t, { ...yes, attending: "maybe" });
-    expect(await guest(t)).toMatchObject({ funFact: "I juggle", howKnowMakes: "Uni" });
-    await submit(t, { ...yes, funFact: "New fact" });
-    expect(await guest(t)).toMatchObject({ funFact: "New fact", howKnowMakes: "Uni" });
-  });
-
-  it("clears them on a no reply, and a later yes does not resurrect them", async () => {
-    const t = newTest();
-    await submit(t, full);
+    await submit(t, { ...yes, plusOne: true, plusOneName: "Bob" });
     await submit(t, { firstName: "Ada", surname: "Lovelace", attending: "no" });
-    const g = await guest(t);
-    expect(g?.funFact).toBeUndefined();
-    expect(g?.howKnowMakes).toBeUndefined();
-    expect(g?.plusOneName).toBeUndefined();
+    expect((await guest(t))?.plusOneName).toBeUndefined();
     await submit(t, yes);
-    expect((await guest(t))?.funFact).toBeUndefined();
+    expect((await guest(t))?.plusOneName).toBeUndefined();
   });
 });
